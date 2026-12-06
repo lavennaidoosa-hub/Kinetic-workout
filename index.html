@@ -1,0 +1,2214 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIC — Bodyweight Physique &amp; Training Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (typeof tailwind !== "undefined") tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            void: '#09090B',
+            syspanel: '#121216',
+            sysborder: '#27272A',
+            syscyan: '#FFFFFF',
+            monarch: '#6366F1',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090B;
+      background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 50%);
+      color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .sys-window {
+      background: #111114;
+      border: 1px solid #27272A;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .sys-card {
+      background: #16161A;
+      border: 1px solid #27272A;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .sys-card:hover {
+      transform: translateY(-2px);
+      border-color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .sys-glow-text { text-shadow: none; }
+    .glass-nav {
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525B; }
+    @keyframes kineticSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes kineticFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes kineticBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .animate-kinetic-spin { animation: kineticSpin 3.2s linear infinite; }
+    .animate-kinetic-fade { animation: kineticFadeUp 0.65s ease-out forwards; }
+    .animate-kinetic-bar { animation: kineticBar 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    /* Critical mobile-viewer fallback if external CSS CDN is blocked */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Welcoming Startup Animation Screen -->
+  <div id="startup-overlay" class="fixed inset-0 z-50 bg-[#09090B] flex flex-col items-center justify-center px-6 transition-all duration-500">
+    <div class="relative flex items-center justify-center mb-7">
+      <!-- 6-Tier Color Spectrum Halo -->
+      <div class="w-24 h-24 rounded-full p-[3px] animate-kinetic-spin" style="background: conic-gradient(#64748B, #10B981, #38BDF8, #A855F7, #F59E0B, #EF4444, #64748B);">
+        <div class="w-full h-full rounded-full bg-[#09090B]"></div>
+      </div>
+      <div class="absolute w-14 h-14 rounded-xl bg-white text-black flex items-center justify-center font-display font-extrabold text-3xl shadow-2xl">K</div>
+    </div>
+
+    <div class="text-center space-y-2 animate-kinetic-fade">
+      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-400">Welcome to KINETIC</p>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">Build Your Best Physique</h1>
+      <p class="text-xs sm:text-sm text-zinc-400 max-w-sm mx-auto">Science-backed bodyweight training, mapped to every muscle group.</p>
+    </div>
+
+    <div class="w-48 h-1 rounded-full bg-zinc-800 overflow-hidden mt-7">
+      <div class="h-full rounded-full animate-kinetic-bar" style="background: linear-gradient(90deg, #10B981, #38BDF8, #A855F7, #F59E0B, #EF4444);"></div>
+    </div>
+
+    <button id="skip-startup-btn" type="button" class="mt-6 px-4 py-1.5 rounded-full border border-zinc-800 hover:border-white text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition-colors">
+      Enter Studio
+    </button>
+  </div>
+
+  <!-- System Top Bar -->
+  <header class="glass-nav sticky top-0 z-40 border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button type="button" data-nav-page="status" class="nav-page-trigger flex items-center gap-2.5 shrink-0 text-left">
+        <span class="w-8 h-8 rounded border bg-white text-black flex items-center justify-center font-display font-extrabold text-lg">K</span>
+        <div>
+          <span class="font-display font-bold text-lg tracking-wider text-white uppercase sys-glow-text">KINETIC</span>
+          <span class="hidden lg:inline text-[11px] font-medium text-zinc-400 ml-2 uppercase tracking-widest">Bodyweight Physique Studio</span>
+        </div>
+      </button>
+
+      <!-- Desktop Page Switcher -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-syspanel/90 p-1 rounded-lg border border-zinc-800">
+        <button type="button" data-nav-page="status" class="page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider transition-all">Body Map</button>
+        <button type="button" data-nav-page="quests" class="page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider transition-all">My Routine</button>
+        <button type="button" data-nav-page="skills" class="page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider transition-all">Exercises</button>
+        <button type="button" data-nav-page="archives" class="page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider transition-all">Research</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div id="nav-streak-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 font-display font-bold text-xs tracking-wider" title="Daily Streak (Protected on Rest Days)">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="nav-streak-count">1d</span>
+        </div>
+        <button id="nav-builder-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-white/40 bg-white/10 hover:bg-cyan-500/25 text-zinc-100 font-display font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors">
+          <i data-lucide="swords" class="w-4 h-4 text-white"></i>
+          <span>Workout</span>
+          <span id="nav-split-count" class="px-1.5 py-0.5 text-xs rounded bg-void border border-zinc-600 text-white font-bold">0</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded border border-zinc-800 text-white hover:text-white" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Page Switcher -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-800 bg-void px-4 py-3 grid grid-cols-2 gap-2 text-xs">
+      <button type="button" data-nav-page="status" class="mobile-page-btn py-2 px-3 rounded border border-zinc-800 text-left font-display font-bold uppercase tracking-wider text-white">Body Map</button>
+      <button type="button" data-nav-page="quests" class="mobile-page-btn py-2 px-3 rounded border border-zinc-800 text-left font-display font-bold uppercase tracking-wider text-slate-300">My Routine</button>
+      <button type="button" data-nav-page="skills" class="mobile-page-btn py-2 px-3 rounded border border-zinc-800 text-left font-display font-bold uppercase tracking-wider text-slate-300">Exercises</button>
+      <button type="button" data-nav-page="archives" class="mobile-page-btn py-2 px-3 rounded border border-zinc-800 text-left font-display font-bold uppercase tracking-wider text-slate-300">Research</button>
+    </div>
+  </header>
+
+  <!-- Main Single-Page Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: [ STATUS ] — HUMAN BODY PROJECTION                          -->
+    <!-- =================================================================== -->
+    <section id="page-status" class="app-page space-y-6">
+      <div class="sys-window rounded-xl p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-zinc-800">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-indigo-400 mb-1">
+              <i data-lucide="scan-line" class="w-4 h-4"></i>
+              <span>Body Progress</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide sys-glow-text">Your Body Progress</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Each muscle group lights up from Grey to Red as you build your routine. Tap any area to see your progress.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 bg-void p-1 rounded-lg border border-zinc-800 self-start">
+            <button type="button" id="proj-mode-planned" class="px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors">Planned Volume</button>
+            <button type="button" id="proj-mode-completed" class="px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Completed Sets</button>
+          </div>
+        </div>
+
+        <!-- 6-Stage Progression Legend -->
+        <div id="tier-legend" class="flex flex-wrap items-center gap-2 mb-6"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Holographic Dual-View Body Projection -->
+          <div class="lg:col-span-7 rounded-xl bg-void/85 border border-zinc-800 p-4 sm:p-6 relative overflow-hidden">
+            <div class="grid grid-cols-2 gap-4 items-center">
+              <!-- ANTERIOR -->
+              <div class="flex flex-col items-center">
+                <span class="text-[11px] font-display font-bold uppercase tracking-widest text-zinc-400 mb-2">Front View</span>
+                <svg viewBox="0 0 220 420" class="w-full max-w-[210px] h-auto select-none" role="img" aria-label="Anterior human body muscle projection">
+                  <circle cx="110" cy="34" r="20" fill="#18181B" stroke="#52525B" stroke-opacity="0.45" stroke-width="1.5" />
+                  <rect x="101" y="54" width="18" height="14" rx="4" fill="#18181B" stroke="#52525B" stroke-opacity="0.35" stroke-width="1.2" />
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="shoulders">
+                    <path d="M72,72 C56,74 48,86 48,102 L68,104 L76,78 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M148,72 C164,74 172,86 172,102 L152,104 L144,78 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="chest">
+                    <path d="M76,72 L108,72 L108,118 C92,120 76,114 72,102 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M144,72 L112,72 L112,118 C128,120 144,114 148,102 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="arms">
+                    <path d="M48,104 L67,106 L62,158 L44,154 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M44,158 L61,161 L55,212 L40,208 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M172,104 L153,106 L158,158 L176,154 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M176,158 L159,161 L165,212 L180,208 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="core">
+                    <rect x="82" y="122" width="26" height="22" rx="4" stroke="#09090B" stroke-width="1.5" />
+                    <rect x="112" y="122" width="26" height="22" rx="4" stroke="#09090B" stroke-width="1.5" />
+                    <rect x="83" y="147" width="25" height="22" rx="4" stroke="#09090B" stroke-width="1.5" />
+                    <rect x="112" y="147" width="25" height="22" rx="4" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M84,172 L108,172 L108,200 L88,196 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M136,172 L112,172 L112,200 L132,196 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M72,118 L80,122 L82,194 L72,188 Z" stroke="#09090B" stroke-width="1.2" />
+                    <path d="M148,118 L140,122 L138,194 L148,188 Z" stroke="#09090B" stroke-width="1.2" />
+                  </g>
+
+                  <path d="M76,202 L144,202 L138,224 L110,232 L82,224 Z" fill="#18181B" stroke="#52525B" stroke-opacity="0.3" stroke-width="1.2" />
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="legs">
+                    <path d="M76,226 L106,232 L102,312 L74,308 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M144,226 L114,232 L118,312 L146,308 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M75,316 L101,318 L96,396 L78,396 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M145,316 L119,318 L124,396 L142,396 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+                </svg>
+              </div>
+
+              <!-- POSTERIOR -->
+              <div class="flex flex-col items-center">
+                <span class="text-[11px] font-display font-bold uppercase tracking-widest text-zinc-400 mb-2">Back View</span>
+                <svg viewBox="0 0 220 420" class="w-full max-w-[210px] h-auto select-none" role="img" aria-label="Posterior human body muscle projection">
+                  <circle cx="110" cy="34" r="20" fill="#18181B" stroke="#52525B" stroke-opacity="0.45" stroke-width="1.5" />
+                  <rect x="101" y="54" width="18" height="14" rx="4" fill="#18181B" stroke="#52525B" stroke-opacity="0.35" stroke-width="1.2" />
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="shoulders">
+                    <path d="M72,72 C56,74 48,86 48,102 L68,104 L76,78 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M148,72 C164,74 172,86 172,102 L152,104 L144,78 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="back">
+                    <path d="M84,68 L136,68 L146,94 L110,118 L74,94 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M70,98 L108,120 L108,176 L78,166 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M150,98 L112,120 L112,176 L142,166 Z" stroke="#09090B" stroke-width="1.5" />
+                    <rect x="92" y="176" width="36" height="24" rx="4" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="arms">
+                    <path d="M48,104 L67,106 L62,158 L44,154 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M44,158 L61,161 L55,212 L40,208 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M172,104 L153,106 L158,158 L176,154 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M176,158 L159,161 L165,212 L180,208 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+
+                  <g class="body-region cursor-pointer transition-opacity hover:opacity-90" data-region="legs">
+                    <path d="M76,204 L109,204 L108,244 L75,240 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M144,204 L111,204 L112,244 L145,240 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M76,246 L106,248 L102,312 L74,308 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M144,246 L114,248 L118,312 L146,308 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M75,316 L101,318 L96,396 L78,396 Z" stroke="#09090B" stroke-width="1.5" />
+                    <path d="M145,316 L119,318 L124,396 L142,396 Z" stroke="#09090B" stroke-width="1.5" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Region Inspector & Quick Select -->
+          <div class="lg:col-span-5 space-y-4">
+            <div id="region-inspector" class="rounded-xl bg-void/85 border border-zinc-800 p-5 space-y-4"></div>
+            <p class="text-xs text-slate-400 px-1">Tip: Tap any muscle group on the body diagram to inspect its current stage and exercises.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-nav-page="quests" class="nav-page-trigger flex-1 px-4 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-black font-display font-bold text-xs uppercase tracking-wider transition-colors">Open My Routine</button>
+              <button type="button" data-nav-page="skills" class="nav-page-trigger flex-1 px-4 py-2.5 rounded-lg bg-syspanel hover:bg-slate-800 border border-zinc-700 text-white font-display font-bold text-xs uppercase tracking-wider transition-colors">Browse Exercises</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 2: [ DAILY QUESTS ] — WEEKLY PHYSIQUE BUILDER                  -->
+    <!-- =================================================================== -->
+    <section id="page-quests" class="app-page hidden space-y-6">
+      <div class="sys-window rounded-xl p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-zinc-800">
+          <div>
+            <p class="text-xs font-display font-bold uppercase tracking-widest text-indigo-400 mb-1">Weekly Planner</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">My Weekly Routine</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Track your sets below—your Body Map updates automatically as you log.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-nav-page="skills" class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-black font-display font-bold text-xs uppercase tracking-wider transition-colors">+ Add Exercises</button>
+            <button id="open-goals-wizard-btn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-display font-bold text-xs uppercase tracking-wider transition-colors">Customize Goals</button>
+          </div>
+        </div>
+
+        <!-- 7-Day Weekly Schedule & Streak Banner -->
+        <div class="mb-6 rounded-xl bg-void/85 border border-zinc-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-indigo-400"></i>
+              <span class="font-display font-bold text-sm text-white">7-Day Weekly Schedule</span>
+              <span id="streak-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">🔥 1 Day Streak</span>
+            </div>
+            <button id="toggle-day-rest-btn" type="button" class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 transition-colors">
+              Mark Day as Rest
+            </button>
+          </div>
+          <div id="week-day-strip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Your Exercises FIRST on mobile & primary column on desktop -->
+          <div class="lg:col-span-2 order-1 rounded-xl bg-void/85 border border-zinc-800 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-800">
+              <div>
+                <h3 class="font-display font-bold text-lg text-white">Your Exercises</h3>
+                <span id="completed-sets-badge" class="text-xs font-semibold text-emerald-400">0 / 0 sets completed</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="reset-progress-btn" type="button" class="px-2.5 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 transition-colors">Reset Sets</button>
+                <button id="clear-split-btn" type="button" class="px-2.5 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-400 hover:text-rose-400 transition-colors">Clear All</button>
+              </div>
+            </div>
+            <div id="split-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Compact Muscle Balance SECOND -->
+          <div class="order-2 rounded-xl bg-void/85 border border-zinc-800 p-4 sm:p-5 space-y-4 self-start">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-white">Muscle Balance</h3>
+              <span id="total-weekly-sets" class="text-xs font-bold px-2.5 py-1 rounded bg-white/10 border border-zinc-700 text-white">0 Total Sets</span>
+            </div>
+            <div class="space-y-3" id="balance-bars"></div>
+            <button type="button" data-nav-page="status" class="nav-page-trigger w-full py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-zinc-700 text-white font-display font-bold text-xs uppercase tracking-wider transition-colors">
+              View Body Map &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Personalized Progression Path -->
+        <div id="progression-path-card" class="mt-6 rounded-xl bg-void/85 border border-zinc-800 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+            <div>
+              <p class="text-[11px] font-display font-bold uppercase tracking-widest text-indigo-400">Your Roadmap</p>
+              <h3 class="font-display font-bold text-lg text-white">8-Week Progression Path</h3>
+            </div>
+            <span id="progression-summary-badge" class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/10 border border-zinc-700 text-xs font-semibold text-white">Balanced Physique • Intermediate</span>
+          </div>
+          <div id="progression-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 3: [ SKILL TREE ] — BEGINNER TO ADVANCED BODYWEIGHT MOVEMENTS  -->
+    <!-- =================================================================== -->
+    <section id="page-skills" class="app-page hidden space-y-6">
+      <div class="sys-window rounded-xl p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 mb-5 border-b border-zinc-800">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-indigo-400 mb-1">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Exercise Library</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide sys-glow-text">Bodyweight Exercises</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Includes foundational movements plus Advanced Advanced calisthenics. Click any skill for studies, YouTube, and TikTok guides.</p>
+          </div>
+
+          <div class="relative w-full lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Search skill, muscle, cue..." class="w-full pl-10 pr-4 py-2 rounded-lg bg-void border border-zinc-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-white" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex flex-wrap items-center gap-2" id="pattern-filters">
+            <button type="button" data-pattern="All" class="pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors">All</button>
+            <button type="button" data-pattern="Push" class="pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Push</button>
+            <button type="button" data-pattern="Pull" class="pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Pull</button>
+            <button type="button" data-pattern="Legs" class="pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Legs</button>
+            <button type="button" data-pattern="Core" class="pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Core</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="difficulty-select" class="text-xs text-white font-display font-bold uppercase tracking-wider">Level:</label>
+            <select id="difficulty-select" class="px-3 py-1.5 rounded-lg bg-void border border-zinc-700 text-xs text-slate-200 focus:outline-none focus:border-white">
+              <option value="All">All Levels</option>
+              <option value="Beginner">Beginner (Beginner)</option>
+              <option value="Intermediate">Intermediate (Intermediate)</option>
+              <option value="Advanced">Advanced (Advanced)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="exercise-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="empty-state" class="hidden text-center py-12 rounded-xl bg-void border border-zinc-800">
+          <p class="text-slate-300 font-medium">No exercises match your current filters.</p>
+          <button id="reset-filters-btn" type="button" class="mt-3 px-4 py-2 rounded-lg bg-white text-black text-xs font-display font-bold uppercase tracking-wider hover:bg-cyan-300">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 4: [ ARCHIVES ] — RESEARCH DATA LAB & VERIFIED NEWS ARTICLES   -->
+    <!-- =================================================================== -->
+    <section id="page-archives" class="app-page hidden space-y-8">
+      <!-- Research Data Lab -->
+      <div class="sys-window rounded-xl p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-display font-bold uppercase tracking-widest text-indigo-400">Evidence &amp; Research</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide mt-1 sys-glow-text">Verified Study Data Lab</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Quantitative findings from peer-reviewed EMG, RCT, and longevity studies.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="chart-tabs">
+            <button type="button" data-chart="plank" class="chart-tab-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors">Plank EMG</button>
+            <button type="button" data-chart="longevity" class="chart-tab-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Longevity</button>
+            <button type="button" data-chart="pushup_cvd" class="chart-tab-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors">Heart Risk</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2 bg-void/85 border border-zinc-800 rounded-xl p-4">
+            <div class="relative h-72">
+              <canvas id="science-chart"></canvas>
+            </div>
+          </div>
+          <div id="chart-summary-box" class="bg-void/85 border border-zinc-800 rounded-xl p-5 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Verified News Articles -->
+      <div class="sys-window rounded-xl p-5 sm:p-7">
+        <div class="mb-6">
+          <span class="text-xs font-display font-bold uppercase tracking-widest text-indigo-400">[ EXTERNAL INTEL ]</span>
+          <h3 class="font-display text-2xl font-bold text-white uppercase tracking-wide mt-1">Verified News Articles &amp; Guides</h3>
+        </div>
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal System Footer -->
+  <footer class="border-t border-zinc-800 bg-void py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <p>KINETIC — Grounded in PubMed/PMC studies, ScienceDaily, NLM/NYT, YouTube &amp; TikTok/Lemon8 sources.</p>
+      <p>Educational fitness system; consult a professional before attempting Advanced movements.</p>
+    </div>
+  </footer>
+
+  <!-- Exercise Detail Modal -->
+  <div id="exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="sys-window relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl p-6 sm:p-8">
+      <button id="close-modal-btn" type="button" class="absolute top-4 right-4 p-2 rounded-lg bg-void border border-zinc-700 text-white hover:text-white" aria-label="Close modal">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- 3-Step Goal Onboarding Pop-Up Wizard -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="sys-window relative w-full max-w-lg rounded-2xl p-6 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded bg-white text-black flex items-center justify-center font-display font-extrabold text-sm">K</span>
+          <span id="onb-step-label" class="text-xs font-display font-bold uppercase tracking-widest text-indigo-400">Step 1 of 3</span>
+        </div>
+        <button id="onb-close-btn" type="button" class="p-1.5 rounded-lg bg-void border border-zinc-700 text-zinc-400 hover:text-white" aria-label="Skip setup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+        <div id="onb-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 33%;"></div>
+      </div>
+
+      <!-- Step 1: Goal -->
+      <div id="onb-step-1" class="onb-step space-y-4">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">What is your main fitness goal?</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">We'll tailor your rep ranges, exercise selection, and 8-week progression path.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="onb-goal-options">
+          <button type="button" data-onb-goal="Hypertrophy (Muscle Growth)" class="onb-goal-btn text-left p-3.5 rounded-xl border border-white bg-white/10 transition-all">
+            <p class="font-display font-bold text-sm text-white">Build Muscle</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">8–12 reps, controlled tempo</p>
+          </button>
+          <button type="button" data-onb-goal="Max Strength & Power" class="onb-goal-btn text-left p-3.5 rounded-xl border border-zinc-800 bg-void hover:border-zinc-600 transition-all">
+            <p class="font-display font-bold text-sm text-white">Max Strength</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">4–8 reps, harder variations</p>
+          </button>
+          <button type="button" data-onb-goal="Fat Loss & Conditioning" class="onb-goal-btn text-left p-3.5 rounded-xl border border-zinc-800 bg-void hover:border-zinc-600 transition-all">
+            <p class="font-display font-bold text-sm text-white">Get Lean &amp; Fit</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">15–20 reps, short rest</p>
+          </button>
+          <button type="button" data-onb-goal="Longevity & Mobility" class="onb-goal-btn text-left p-3.5 rounded-xl border border-zinc-800 bg-void hover:border-zinc-600 transition-all">
+            <p class="font-display font-bold text-sm text-white">Balanced Health</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">90–120 min/wk sweet spot</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Experience & Equipment -->
+      <div id="onb-step-2" class="onb-step hidden space-y-4">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Your level &amp; equipment</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">So every movement matches where you're starting today.</p>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <p class="text-xs font-semibold text-zinc-300 mb-2">Experience Level</p>
+            <div class="grid grid-cols-3 gap-2" id="onb-level-options">
+              <button type="button" data-onb-level="Beginner" class="onb-level-btn py-2.5 px-2 rounded-lg border border-zinc-800 bg-void text-xs font-semibold text-zinc-300">Beginner</button>
+              <button type="button" data-onb-level="Intermediate" class="onb-level-btn py-2.5 px-2 rounded-lg border border-white bg-white/10 text-xs font-semibold text-white">Intermediate</button>
+              <button type="button" data-onb-level="Advanced" class="onb-level-btn py-2.5 px-2 rounded-lg border border-zinc-800 bg-void text-xs font-semibold text-zinc-300">Advanced</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-zinc-300 mb-2">Available Equipment</p>
+            <div class="grid grid-cols-2 gap-2" id="onb-equip-options">
+              <button type="button" data-onb-equip="No Equipment (Floor Only)" class="onb-equip-btn py-2.5 px-3 rounded-lg border border-zinc-800 bg-void text-xs font-semibold text-zinc-300">No Equipment</button>
+              <button type="button" data-onb-equip="Pull-Up Bar / Bars" class="onb-equip-btn py-2.5 px-3 rounded-lg border border-white bg-white/10 text-xs font-semibold text-white">Pull-Up / Dip Bar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Target Focus Areas -->
+      <div id="onb-step-3" class="onb-step hidden space-y-4">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Which areas to prioritize?</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Select one or more muscle groups, or keep Full Body selected.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="onb-focus-options">
+          <button type="button" data-onb-focus="Full Body" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-white bg-white text-black text-xs font-bold">Full Body</button>
+          <button type="button" data-onb-focus="Chest" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Chest</button>
+          <button type="button" data-onb-focus="Back" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Back</button>
+          <button type="button" data-onb-focus="Shoulders" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Shoulders</button>
+          <button type="button" data-onb-focus="Arms" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Arms</button>
+          <button type="button" data-onb-focus="Legs" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Legs</button>
+          <button type="button" data-onb-focus="Core" class="onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold">Core</button>
+        </div>
+      </div>
+
+      <!-- Footer Navigation -->
+      <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
+        <button id="onb-back-btn" type="button" class="hidden px-4 py-2 rounded-lg border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Back</button>
+        <button id="onb-skip-text-btn" type="button" class="text-xs text-zinc-500 hover:text-zinc-300">Skip for now</button>
+        <button id="onb-next-btn" type="button" class="ml-auto px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-black font-display font-bold text-xs uppercase tracking-wider transition-colors">
+          Next &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-lg bg-syspanel border border-white text-zinc-100 font-display font-bold uppercase tracking-wider text-xs shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i>
+    <span id="toast-msg">Updated!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GROUNDED DATASET (12 Exercises: Beginner -> Advanced Advanced)
+    // =========================================================================
+    const EXERCISES = [
+      {
+        id: 'pushups',
+        name: 'Push-Ups (Standard & Narrow/Diamond)',
+        pattern: 'Push',
+        difficulty: 'Beginner',
+        muscles: ['Pectoralis Major', 'Triceps Brachii', 'Anterior Deltoids'],
+        headlineStat: 'Matches bench press 1RM strength gains (p < 0.001)',
+        whyItWorks: 'Progressive calisthenic push-up variations increase mechanical tension across the sternal and clavicular heads of the pectoralis major and triceps. In a 4-week RCT (Kotarsky et al., 2018), progressive push-up training produced significant 1RM bench press strength gains comparable to barbell bench press. Surface EMG across 12 muscles (PMC4732391) confirmed narrow-base/diamond placement maximizes triceps brachii and pectoralis major activation.',
+        howToPerform: [
+          'Start in a high plank with hands slightly wider than shoulders (or narrow/diamond under chest to bias triceps and inner pecs).',
+          'Squeeze glutes and brace your core so your nose, chest, and hips move as one straight line.',
+          'Lower slowly with elbows tucked at roughly 45 degrees until chest hovers just above the floor.',
+          'Drive explosively through the palms to full elbow extension.'
+        ],
+        progressions: ['Wall / Incline Push-Up (Beginner)', 'Standard Floor Push-Up (Intermediate)', 'Narrow / Diamond or Decline Push-Up (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Kotarsky et al. (2018) RCT — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/29466268/' },
+          { type: 'Study', label: '12-Muscle Push-Up EMG Study — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4732391/' },
+          { type: 'Study', label: 'Yang et al. (2019) Push-Ups & Heart Risk — JAMA', url: 'https://pubmed.ncbi.nlm.nih.gov/30768197/' },
+          { type: 'News', label: 'NYT / NLM: Push-Ups & Heart Health', url: 'https://www.ncbi.nlm.nih.gov/search/research-news/2980/' },
+          { type: 'YouTube', label: 'Athlean-X: Pull-Up & Push-Up Home Workout', url: 'https://www.youtube.com/watch?v=HVgBWSOPx0I' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: 3-Step Push-Up Progression', url: 'https://notes.tiktok.com/experience/how-to-increase-amount-of-push-ups?region=us' }
+        ]
+      },
+      {
+        id: 'pullups',
+        name: 'Pull-Ups & Chin-Ups',
+        pattern: 'Pull',
+        difficulty: 'Intermediate',
+        muscles: ['Latissimus Dorsi', 'Biceps Brachii', 'Middle Trapezius', 'Posterior Deltoids'],
+        headlineStat: '23-study SANRA review confirms high lat activation',
+        whyItWorks: 'Vertical pulling loads the latissimus dorsi through shoulder adduction and extension while recruiting the biceps brachii, middle trapezius, and rear deltoids. A 2026 SANRA narrative review of 23 EMG studies (PubMed 42647355) confirmed pull-ups consistently elicit strong latissimus dorsi activation across grip configurations, while PMC5548150 showed traditional, suspension, and towel pull-ups all provide sufficient %MVC stimulus for hypertrophy.',
+        howToPerform: [
+          'Grip the bar slightly wider than shoulder-width (overhand for pull-ups, underhand for chin-ups).',
+          'Start from a dead hang, depress your shoulder blades, and brace your abs and glutes.',
+          'Drive your elbows down and back until your chin clears or chest touches the bar.',
+          'Lower under strict 2–3 second eccentric control.'
+        ],
+        progressions: ['Scapular Pull-Ups & Eccentric Negatives (Beginner)', 'Strict Pull-Ups / Chin-Ups (Intermediate)', 'Chest-to-Bar or Towel Pull-Ups (Advanced)'],
+        sources: [
+          { type: 'Study', label: '2026 Lat EMG Narrative Review — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/42647355/' },
+          { type: 'Study', label: 'Pull-Up Variations EMG (%MVC) — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5548150/' },
+          { type: 'News', label: 'Athlean-X: Complete Calisthenics Guide', url: 'https://learn.athleanx.com/articles/calisthenics-workouts' },
+          { type: 'YouTube', label: 'Athlean-X: 10 Calisthenic Exercises', url: 'https://www.youtube.com/watch?v=IPXIHsP0M7Y' },
+          { type: 'YouTube', label: 'STRIQfit: Get Your First Pull-Up', url: 'https://www.youtube.com/shorts/-Ut-RbgqQr0' },
+          { type: 'TikTok', label: 'STRIQfit Calisthenics on TikTok', url: 'https://www.tiktok.com/@STRIQfit' }
+        ]
+      },
+      {
+        id: 'inverted_rows',
+        name: 'Inverted Rows (Bodyweight Rows)',
+        pattern: 'Pull',
+        difficulty: 'Beginner',
+        muscles: ['Rhomboids', 'Latissimus Dorsi', 'Middle Trapezius', 'Rear Delts', 'Biceps'],
+        headlineStat: 'Top lat EMG amplitude among rowing variants (2026 review)',
+        whyItWorks: 'Horizontal pulling balances pushing volume, strengthens postural scapular retractors, and bridges beginners toward full pull-ups. In the 2026 SANRA EMG review (PubMed 42647355 / PMC13510307), the inverted row produced the highest latissimus dorsi EMG amplitude among rowing variants in preliminary data.',
+        howToPerform: [
+          'Set a bar or rings at waist-to-chest height and hang underneath with straight arms.',
+          'Keep your body rigid from head to heels, squeezing glutes and abs.',
+          'Pull your chest to the bar by driving elbows back at 45 degrees and squeezing shoulder blades.',
+          'Pause 1 second at the top, then lower slowly to full extension.'
+        ],
+        progressions: ['High-Angle Bent-Knee Row (Beginner)', 'Horizontal Straight-Leg Row (Intermediate)', 'Feet-Elevated or Rings Row (Advanced)'],
+        sources: [
+          { type: 'Study', label: '2026 Lat EMG Narrative Review — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/42647355/' },
+          { type: 'Study', label: 'Full Narrative Review Text — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13510307/' },
+          { type: 'News', label: 'Athlean-X: Horizontal Pull & Doorway Rows', url: 'https://learn.athleanx.com/articles/calisthenics-workouts' },
+          { type: 'YouTube', label: 'Zack Henderson: Inverted Rows Progressions', url: 'https://www.youtube.com/watch?v=Fl0UMfdEzsE' },
+          { type: 'TikTok', label: 'Ashton Fitness Calisthenics on TikTok', url: 'https://www.tiktok.com/@ashtonfitness' }
+        ]
+      },
+      {
+        id: 'dips',
+        name: 'Parallel Bar Dips',
+        pattern: 'Push',
+        difficulty: 'Intermediate',
+        muscles: ['Lower Pectoralis Major', 'Triceps Brachii', 'Anterior Deltoids'],
+        headlineStat: 'Full-bodyweight vertical & chest pressing overload',
+        whyItWorks: 'Dips load 100% of your bodyweight through elbow extension and shoulder flexion. Leaning the torso slightly forward shifts emphasis onto the lower pectorals and anterior deltoids, whereas staying upright with elbows tucked isolates the triceps brachii.',
+        howToPerform: [
+          'Grip parallel bars, press shoulders down away from your ears, and brace your core.',
+          'Tilt chest slightly forward for pec focus (or upright for triceps) with elbows pointing back.',
+          'Lower under a 2-second tempo until shoulders drop slightly below elbows (~90 degrees).',
+          'Press smoothly back to full extension without shrugging.'
+        ],
+        progressions: ['Bent-Knee Bench / Negative Dips (Beginner)', 'Strict Parallel Bar Dips (Intermediate)', 'Gymnastic Ring Dips (Advanced)'],
+        sources: [
+          { type: 'News', label: 'Gymshark Central: Strict Bar Dips Guide', url: 'https://www.gymshark.com/blog/article/calisthenic-workouts-for-beginners' },
+          { type: 'YouTube', label: 'Lucy Lismore: Beginners Dips Tutorial', url: 'https://www.youtube.com/watch?v=nHRrW_JSru8' },
+          { type: 'YouTube', label: 'Muscle & Motion: Dips Variations', url: 'https://www.youtube.com/shorts/ATdzOyPG4Zw' },
+          { type: 'TikTok', label: 'Muscle & Motion Biomechanics on TikTok', url: 'https://www.tiktok.com/@muscleandmotion' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: Bench Tricep Dip Form', url: 'https://notes.tiktok.com/@its_madisonlee/7311814892586107398?region=au' }
+        ]
+      },
+      {
+        id: 'pike_pushups',
+        name: 'Pike Push-Ups',
+        pattern: 'Push',
+        difficulty: 'Intermediate',
+        muscles: ['Anterior Deltoids', 'Medial Deltoids', 'Upper Chest', 'Triceps Brachii'],
+        headlineStat: 'Vertical overhead pressing without dumbbells',
+        whyItWorks: 'Elevating the hips into an inverted V shifts bodyweight onto the anterior and medial deltoids and upper pectorals, building the overhead pressing strength required for handstand push-ups.',
+        howToPerform: [
+          'Start in a downward-dog pike position with hands just outside shoulder-width.',
+          'Shift weight forward onto your toes and lower your head diagonally in front of your hands to 90 degrees.',
+          'Keep elbows tracking over wrists rather than flaring wide.',
+          'Press diagonally back up until arms align with your ears.'
+        ],
+        progressions: ['Pike Push-Up Negatives (Beginner)', 'Floor Pike Push-Ups (Intermediate)', 'Feet-Elevated Box Pike Push-Ups (Advanced)'],
+        sources: [
+          { type: 'News', label: 'Athlean-X: Shoulder Calisthenics Progressions', url: 'https://learn.athleanx.com/articles/calisthenics-workouts' },
+          { type: 'News', label: 'Gymshark Central: Box Pike Push-Up Cues', url: 'https://www.gymshark.com/blog/article/calisthenic-workouts-for-beginners' },
+          { type: 'YouTube', label: 'Pike Push-Ups: 4 Form Tips', url: 'https://www.youtube.com/watch?v=CDBKxS-a4qQ' },
+          { type: 'TikTok', label: 'STRIQfit Calisthenics on TikTok', url: 'https://www.tiktok.com/@STRIQfit' }
+        ]
+      },
+      {
+        id: 'squat_lunges',
+        name: 'Bodyweight Squat & Walking Lunges',
+        pattern: 'Legs',
+        difficulty: 'Beginner',
+        muscles: ['Quadriceps', 'Gluteus Maximus', 'Hamstrings', 'Calves'],
+        headlineStat: 'Lunges elicit higher quad & hamstring EMG than squats',
+        whyItWorks: 'In a comparative EMG study (PubMed 30676181), quadriceps and hamstring activation were significantly higher during lunges than squats. Prof. Nosaka (2026, ScienceDaily) also demonstrated that slow, controlled eccentric lowering (3-second descent) builds strength efficiently with less fatigue.',
+        howToPerform: [
+          'For squats: stand shoulder-width apart, push hips back, and lower thighs to parallel with heels flat.',
+          'Use a 3-second eccentric lowering tempo and 1-second pause at the bottom.',
+          'For lunges: step forward or backward, lowering rear knee toward the floor with front knee aligned.',
+          'Drive through the mid-foot and heel to stand tall.'
+        ],
+        progressions: ['Chair / Tempo Bodyweight Squats (Beginner)', 'Alternating Reverse & Walking Lunges (Intermediate)', 'Plyo Jump Squats (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Squat vs. Lunge EMG Study — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/30676181/' },
+          { type: 'News', label: 'ScienceDaily: 2026 Eccentric Exercise Study', url: 'https://www.sciencedaily.com/releases/2026/05/260501052830.htm' },
+          { type: 'YouTube', label: 'Balancing Squats, Push-Ups & Pull-Ups', url: 'https://www.youtube.com/watch?v=_rAFhM4kWsM' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: Tempo Full-Body Strength', url: 'https://notes.tiktok.com/experience/effective-full-body-exercises-with-no-equipment-for-strength-building?region=us' }
+        ]
+      },
+      {
+        id: 'bulgarian_split_squat',
+        name: 'Bulgarian Split Squat',
+        pattern: 'Legs',
+        difficulty: 'Intermediate',
+        muscles: ['Quadriceps', 'Gluteus Maximus', 'Biceps Femoris', 'Erector Spinae'],
+        headlineStat: 'Trunk flexion boosts glute & hamstring EMG (p < 0.05)',
+        whyItWorks: 'Elevating the rear foot loads almost all bodyweight onto the front leg. A 2025 EMG study (PMC12382192, n=21) proved that slight forward trunk lean significantly increases gluteus maximus, biceps femoris, and rectus femoris activation (p < 0.05), while an upright torso biases quads.',
+        howToPerform: [
+          'Stand two feet in front of a knee-high bench and rest the top of your rear foot behind you.',
+          'Stay upright to bias quads, or hinge slightly forward at the hips to bias glutes.',
+          'Lower slowly for 3 seconds until your back knee hovers just above the floor.',
+          'Drive firmly through your front heel back to standing.'
+        ],
+        progressions: ['Hand-Assisted Split Squat (Beginner)', 'Bodyweight Bulgarian Split Squat (Intermediate)', 'Tempo Pause or Suspension BSS (Advanced)'],
+        sources: [
+          { type: 'Study', label: '2025 Bulgarian Split Squat EMG — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12382192/' },
+          { type: 'YouTube', label: 'How To Do Bulgarian Split Squats Correctly', url: 'https://www.youtube.com/watch?v=VPhhE6bBzZE' },
+          { type: 'YouTube', label: 'MuscleWiki: BSS Form & Setup Tutorial', url: 'https://www.youtube.com/watch?v=rah3eJCPXHA' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: Controlled Tempo Leg Training', url: 'https://notes.tiktok.com/experience/effective-full-body-exercises-with-no-equipment-for-strength-building?region=us' }
+        ]
+      },
+      {
+        id: 'plank_hollow',
+        name: 'Forearm Plank & Hollow Body Hold',
+        pattern: 'Core',
+        difficulty: 'Beginner',
+        muscles: ['Rectus Abdominis', 'Transversus Abdominis', 'External Obliques', 'Erector Spinae'],
+        headlineStat: 'Rings & long-lever posterior tilt spike abdominal EMG (+59.8%)',
+        whyItWorks: 'Research on surface stability (PMC13215240) showed gymnastic rings boost upper rectus abdominis (+59.78%) and lower RA (+37.59%) EMG vs. floor planks, while a long-lever posterior-tilt plank elevates RA and external oblique activation without equipment.',
+        howToPerform: [
+          'For Forearm Plank: stack elbows under shoulders, tuck tailbone, squeeze glutes, and push away from the floor.',
+          'Hold 20–60 seconds with steady breathing and zero lower-back sag.',
+          'For Hollow Body Hold: press lower back flat into the floor, lift shoulder blades and straight legs.',
+          'Keep arms extended by your ears and hold full-body tension.'
+        ],
+        progressions: ['Standard Forearm Plank / Dead Bug (Beginner)', 'Long-Lever Plank / Tuck Hollow (Intermediate)', 'Full Hollow Body Hold / Ring Plank (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Plank Surface & Long-Lever EMG — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13215240/' },
+          { type: 'Study', label: 'Static Planks Core EMG Study — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8964357/' },
+          { type: 'YouTube', label: 'Zack Henderson: Hollow Body Hold Progressions', url: 'https://www.youtube.com/watch?v=HAfUt2Cco74' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: 2 Cues to Fix Plank Form', url: 'https://notes.tiktok.com/experience/tips-for-maintaining-good-plank-form-to-avoid-injury?region=us' }
+        ]
+      },
+      // ADVANCED ADVANCED WORKOUTS
+      {
+        id: 'hspu',
+        name: 'Handstand Push-Ups (Wall & Freestanding)',
+        pattern: 'Push',
+        difficulty: 'Advanced',
+        muscles: ['Anterior Deltoids', 'Medial Deltoids', 'Triceps Brachii', 'Upper Trapezius'],
+        headlineStat: 'Advanced overhead pressing using 100% bodyweight',
+        whyItWorks: 'The pinnacle of vertical bodyweight pressing, loading the deltoids, upper trapezius, and triceps with full bodyweight. Building from feet-elevated pike push-ups to chest-to-wall handstand push-ups maximizes shoulder hypertrophy and overhead lockout stability without a barbell.',
+        howToPerform: [
+          'Kick up into a chest-to-wall or back-to-wall handstand with hands shoulder-width apart and core braced.',
+          'Keep ribs tucked and glutes squeezed to prevent lower-back hyperextension.',
+          'Lower head forward to form a tripod with your hands, keeping elbows tucked at 45 degrees.',
+          'Drive powerfully through your palms back to full overhead lockout.'
+        ],
+        progressions: ['Elevated Box Pike Push-Ups (Beginner)', 'Wall Handstand Eccentric Negatives (Intermediate)', 'Strict Full-ROM Handstand Push-Ups (Advanced)'],
+        sources: [
+          { type: 'News', label: 'Athlean-X: Overhead Calisthenics Progressions', url: 'https://learn.athleanx.com/articles/calisthenics-workouts' },
+          { type: 'YouTube', label: 'Pike to Handstand Push-Up Form (YouTube)', url: 'https://www.youtube.com/watch?v=CDBKxS-a4qQ' },
+          { type: 'YouTube', label: 'STRIQfit: Handstand Push-Up Tutorial', url: 'https://youtu.be/1DkndHe3dgY' },
+          { type: 'TikTok', label: 'STRIQfit Calisthenics on TikTok', url: 'https://www.tiktok.com/@STRIQfit' }
+        ]
+      },
+      {
+        id: 'muscle_up',
+        name: 'Strict Bar & Ring Muscle-Ups',
+        pattern: 'Pull',
+        difficulty: 'Advanced',
+        muscles: ['Latissimus Dorsi', 'Pectoralis Major', 'Triceps Brachii', 'Biceps Brachii', 'Forearms'],
+        headlineStat: 'Advanced compound explosive pull-to-dip transition',
+        whyItWorks: 'The muscle-up chains an explosive high pull-up directly into a straight-bar or ring dip, recruiting fast-twitch fibers across the lats, chest, biceps, triceps, and forearms in one continuous athletic movement.',
+        howToPerform: [
+          'Use a false grip (wrists over the bar/rings) or explosive hollow-body pull from a dead hang.',
+          'Pull explosively toward your lower chest/sternum rather than just your chin.',
+          'At peak height, rapidly rotate elbows over the bar/rings into the bottom of a dip.',
+          'Press smoothly to full lockout at the top.'
+        ],
+        progressions: ['Chest-to-Bar Explosive Pull-Ups (Beginner)', 'Banded or Jumping Bar Muscle-Up (Intermediate)', 'Strict False-Grip Ring/Bar Muscle-Up (Advanced)'],
+        sources: [
+          { type: 'YouTube', label: 'Muscle-Up & Pistol Squat Progression', url: 'https://www.youtube.com/watch?v=mEPpKdS9aeY' },
+          { type: 'YouTube', label: '4 Exercises That Build Every Skill', url: 'https://www.youtube.com/watch?v=Mc8ZV7dBtzg' },
+          { type: 'TikTok', label: 'Pullup & Dip Calisthenics on TikTok', url: 'https://www.tiktok.com/@pullupanddip' },
+          { type: 'Study', label: '2026 Lat EMG Narrative Review — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/42647355/' }
+        ]
+      },
+      {
+        id: 'pistol_squat',
+        name: 'Pistol Squats (Single-Leg Squat)',
+        pattern: 'Legs',
+        difficulty: 'Advanced',
+        muscles: ['Quadriceps', 'Gluteus Maximus', 'Gluteus Medius', 'Hamstrings', 'Hip Flexors'],
+        headlineStat: 'Single-leg squats elicit higher quad & hamstring EMG than 2-leg squats',
+        whyItWorks: 'Single-leg squatting doubles relative lower-body load while demanding extreme ankle dorsiflexion and frontal-plane knee stability. EMG research (PMC6714362 & PubMed 33887761) demonstrates significantly higher hamstring (biceps femoris, semitendinosus) and vastus medialis activation during single-leg squats vs. double-leg squats, with the non-stance leg held in front maximizing gluteal recruitment.',
+        howToPerform: [
+          'Stand tall on one leg, extend the opposite leg straight in front, and brace your core.',
+          'Sit hips back and down with control, keeping the standing heel planted and knee tracking over toes.',
+          'Reach full depth without bouncing or relaxing at the bottom.',
+          'Drive through the mid-foot and heel to stand back up.'
+        ],
+        progressions: ['Box-Tap Assisted Single-Leg Squat (Beginner)', 'Heel-Elevated Pistol Squat (Intermediate)', 'Strict Flat-Footed Pistol Squat (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Single-Leg Squat EMG Study — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/33887761/' },
+          { type: 'Study', label: 'Single-Leg vs Double-Leg Squat EMG — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6714362/' },
+          { type: 'YouTube', label: 'How to Pistol Squat + Regressions', url: 'https://www.youtube.com/watch?v=Ei1nwSCQx-0' },
+          { type: 'YouTube', label: 'Pistol Squat Follow-Along Routine', url: 'https://www.youtube.com/watch?v=FU6zxas1NXM' }
+        ]
+      },
+      {
+        id: 'front_lever_tuck',
+        name: 'Front Lever Tuck & Straight-Arm Core',
+        pattern: 'Core',
+        difficulty: 'Advanced',
+        muscles: ['Rectus Abdominis', 'Latissimus Dorsi', 'Teres Major', 'Transversus Abdominis'],
+        headlineStat: 'Advanced horizontal anti-extension & straight-arm lat tension',
+        whyItWorks: 'Holding the torso horizontal beneath a bar forces the rectus abdominis, obliques, and lats to generate massive isometric torque. Training skill-specific progressions (tuck to advanced tuck to straddle) conditions tendons and deep core stabilizers far beyond standard crunches.',
+        howToPerform: [
+          'Hang from a bar with shoulder-width overhand grip and depress your shoulder blades.',
+          'With completely straight arms, pull the bar down toward your hips while tucking knees to chest.',
+          'Hold your back parallel to the floor for 5–15 seconds per set without bending elbows.',
+          'Gradually extend knees outward (advanced tuck -> one-leg -> full) as strength builds.'
+        ],
+        progressions: ['Active Hollow Hang & Scapular Pulls (Beginner)', 'Tuck Front Lever Holds (Intermediate)', 'Advanced Tuck / Straddle Front Lever (Advanced)'],
+        sources: [
+          { type: 'YouTube', label: 'Ashton Fitness: Unlocking Calisthenics Skills', url: 'https://m.youtube.com/shorts/4eWOhF32TuM' },
+          { type: 'YouTube', label: '4 Exercises That Build Every Skill', url: 'https://www.youtube.com/watch?v=Mc8ZV7dBtzg' },
+          { type: 'TikTok', label: 'Ashton Fitness on TikTok', url: 'https://www.tiktok.com/@ashtonfitness' },
+          { type: 'Study', label: 'Long-Lever Core EMG — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13215240/' }
+        ]
+      },
+      {
+        id: 'glute_bridge',
+        name: 'Single-Leg Glute Bridge & Calf Raises',
+        pattern: 'Legs',
+        difficulty: 'Beginner',
+        muscles: ['Gluteus Maximus', 'Hamstrings', 'Calves'],
+        headlineStat: '6-week glute training boosts lower-limb power +8.7% (p < 0.05)',
+        whyItWorks: 'Posterior-chain hip extension isolates the gluteus maximus and hamstrings without knee shear. A 6-week gluteal activation study (PMC11872381) showed significant gains in glute firing order, lower-limb explosive power (+8.71%, p < 0.05), and reduced knee discomfort.',
+        howToPerform: [
+          'Lie supine with knees bent, feet flat hip-width apart (or lift one leg for single-leg progression).',
+          'Drive through your heel to lift hips until torso and thigh form a straight line, squeezing glutes for 2 seconds.',
+          'Pair with slow standing single-leg calf raises off a step with a 3-second lowering phase.'
+        ],
+        progressions: ['Two-Leg Glute Bridge (Beginner)', 'Single-Leg Glute Bridge (Intermediate)', 'Elevated Feet / Tempo Pause Bridge (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Gluteal Activation EMG & Power — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11872381/' },
+          { type: 'Study', label: 'Squat vs. Lunge Posterior Chain — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/30676181/' }
+        ]
+      },
+      {
+        id: 'side_plank',
+        name: 'Side Plank & Oblique Raises',
+        pattern: 'Core',
+        difficulty: 'Intermediate',
+        muscles: ['External Obliques', 'Quadratus Lumborum', 'Gluteus Medius'],
+        headlineStat: 'Targets lateral core & obliques missed by sagittal planks',
+        whyItWorks: 'While front planks resist spinal extension, side planks challenge lateral spine stability and load the external obliques and gluteus medius—essential for balanced core strength and hip alignment (PMC13215240).',
+        howToPerform: [
+          'Stack your elbow directly beneath your shoulder with feet stacked or staggered.',
+          'Lift your hips until your body forms a straight diagonal line from head to ankles.',
+          'Hold 30–45 seconds per side or add controlled hip dips for oblique hypertrophy.'
+        ],
+        progressions: ['Knee-Supported Side Plank (Beginner)', 'Full Forearm Side Plank (Intermediate)', 'Side Plank with Hip Dips / Star Plank (Advanced)'],
+        sources: [
+          { type: 'Study', label: 'Core Stability & Oblique EMG — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13215240/' },
+          { type: 'TikTok', label: 'TikTok/Lemon8: Plank Alignment Cues', url: 'https://notes.tiktok.com/experience/tips-for-maintaining-good-plank-form-to-avoid-injury?region=us' }
+        ]
+      }
+    ];
+
+    const ARTICLES = [
+      {
+        tag: 'ScienceDaily • Longevity',
+        title: '90–120 Min/Week Strength Training Sweet Spot',
+        summary: 'A 30-year study of 147,374 participants (BMJ Group) found 90–120 min/week of strength work was linked to 13% lower all-cause mortality, 19% lower CVD death, and 27% lower neurological death.',
+        url: 'https://www.sciencedaily.com/releases/2026/06/260611024609.htm'
+      },
+      {
+        tag: 'ScienceDaily • Eccentric Science',
+        title: 'Slow Lowering Builds Strength With Less Effort',
+        summary: 'Prof. Kazunori Nosaka (Edith Cowan University, 2026) showed slow eccentric movements like chair squats and wall push-ups deliver meaningful strength gains in just 5 minutes a day.',
+        url: 'https://www.sciencedaily.com/releases/2026/05/260501052830.htm'
+      },
+      {
+        tag: 'NYT / NLM • Cardiovascular',
+        title: 'How Many Push-Ups Predict Heart Health?',
+        summary: 'Covering Yang et al. (JAMA Netw Open, 2019): men able to complete 40+ push-ups had 96% lower 10-year cardiovascular event risk compared to those stopping at 10 or fewer.',
+        url: 'https://www.ncbi.nlm.nih.gov/search/research-news/2980/'
+      },
+      {
+        tag: 'Healthline • Comparison',
+        title: 'Calisthenics vs. Weightlifting: Hypertrophy & Burn',
+        summary: 'Breaks down how compound bodyweight movements burn calories, improve balance and coordination, and build strength when progressively overloaded.',
+        url: 'https://www.healthline.com/health/calisthenics-vs-weightlifting'
+      },
+      {
+        tag: 'Athlean-X • Programming',
+        title: 'Calisthenics Workouts: The Complete Guide',
+        summary: 'Structures bodyweight training around 5 core functional patterns: anterior legs, posterior legs, upper push, upper pull, and abdominal bracing.',
+        url: 'https://learn.athleanx.com/articles/calisthenics-workouts'
+      },
+      {
+        tag: 'Gymshark Central • Form',
+        title: '8 Calisthenics Exercises & Form Standards',
+        summary: 'Step-by-step technique cues for strict pull-ups, bar dips, pike push-ups, squats, planks, and hollow holds.',
+        url: 'https://www.gymshark.com/blog/article/calisthenic-workouts-for-beginners'
+      }
+    ];
+
+    const CHART_DATASETS = {
+      plank: {
+        title: 'Plank EMG Activation Boost vs. Floor Plank (%)',
+        description: 'Data from PMC13215240 measuring Rectus Abdominis (RA) electromyography increase when elevating plank instability from a stable floor to a Bosu ball or gymnastics rings.',
+        sourceLabel: 'Read PMC13215240 Study',
+        sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13215240/',
+        labels: ['Bosu Ball (Upper RA)', 'Bosu Ball (Lower RA)', 'Gymnastics Rings (Upper RA)', 'Gymnastics Rings (Lower RA)'],
+        values: [10.02, 5.13, 59.78, 37.59],
+        unit: '% Increase',
+        colors: ['#38BDF8', '#0284C7', '#00E5FF', '#A855F7']
+      },
+      longevity: {
+        title: 'Mortality Risk Reduction at 90–120 Min/Week (%)',
+        description: '30-year tracking of 147,374 adults (BMJ Group / ScienceDaily, 2026). Strength training alone cut mortality risk, while pairing it with aerobic exercise yielded a 45% reduction.',
+        sourceLabel: 'Read ScienceDaily Report',
+        sourceUrl: 'https://www.sciencedaily.com/releases/2026/08/260808234959.htm',
+        labels: ['All-Cause (Strength Only)', 'CVD Death (Strength Only)', 'Neurological (Strength Only)', 'All-Cause (Strength + Aerobic)'],
+        values: [13, 19, 27, 45],
+        unit: '% Risk Reduction',
+        colors: ['#38BDF8', '#00E5FF', '#A855F7', '#10B981']
+      },
+      pushup_cvd: {
+        title: '10-Year CVD Event Risk Reduction (Yang et al. 2019)',
+        description: 'In a 10-year longitudinal cohort of active adult men (JAMA Netw Open / NYT), those completing 40+ push-ups showed 96% lower cardiovascular event risk than the <=10 push-up baseline.',
+        sourceLabel: 'Read JAMA Study on PubMed',
+        sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/30768197/',
+        labels: ['<= 10 Push-Ups (Baseline)', '40+ Push-Ups (Risk Reduction)'],
+        values: [0, 96],
+        unit: '% Lower Risk',
+        colors: ['#475569', '#00E5FF']
+      }
+    };
+
+    function safeIcons() {
+      try {
+        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+          lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      activePage: 'status',
+      patternFilter: 'All',
+      difficultyFilter: 'All',
+      searchQuery: '',
+      activeChart: 'plank',
+      projectionMode: 'planned',
+      selectedRegion: 'chest',
+      selectedDayIndex: (new Date().getDay() + 6) % 7, // 0 = Mon ... 6 = Sun
+      weeklyPlan: [], // 7 days: { day, isRest, label, items }
+      streak: { count: 1, lastActiveDate: null },
+      split: []
+    };
+
+    function loadSavedSplit() {
+      try {
+        const raw = localStorage.getItem('kinetic_split_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.split = parsed;
+        }
+      } catch (e) { /* Ignore storage restrictions */ }
+      if (state.split.length === 0) {
+        loadPreset('fullbody', false);
+      }
+    }
+
+    function saveSplit() {
+      try {
+        localStorage.setItem('kinetic_split_v1', JSON.stringify(state.split));
+      } catch (e) { /* Ignore storage restrictions */ }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // MULTI-PAGE NAVIGATION (SEPARATE CLEAN VIEWS)
+    // =========================================================================
+    let scienceChart = null;
+
+    function switchPage(pageKey) {
+      const valid = ['status', 'quests', 'skills', 'archives'];
+      if (!valid.includes(pageKey)) pageKey = 'status';
+      state.activePage = pageKey;
+
+      document.querySelectorAll('.app-page').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `page-${pageKey}`);
+      });
+
+      document.querySelectorAll('.page-tab-btn').forEach(btn => {
+        const active = btn.dataset.navPage === pageKey;
+        btn.className = active
+          ? 'page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black font-bold shadow-sm transition-all'
+          : 'page-tab-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all';
+      });
+
+      document.querySelectorAll('.mobile-page-btn').forEach(btn => {
+        const active = btn.dataset.navPage === pageKey;
+        btn.className = active
+          ? 'mobile-page-btn py-2 px-3 rounded border border-white bg-white/15 text-left font-display font-bold uppercase tracking-wider text-zinc-100'
+          : 'mobile-page-btn py-2 px-3 rounded border border-zinc-800 text-left font-display font-bold uppercase tracking-wider text-slate-300';
+      });
+
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      if (pageKey === 'archives') {
+        renderScienceChart(state.activeChart);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      safeIcons();
+    }
+
+    // =========================================================================
+    // HUMAN BODY FITNESS PROJECTION (6 MOTIVATING TIERS)
+    // =========================================================================
+    const FITNESS_TIERS = [
+      { key: 'grey',   name: 'Foundation Ready', min: 0,  color: '#64748B', textClass: 'text-slate-300',   badgeBg: 'bg-slate-500/20 border-slate-500/40',   tagline: 'Primed and ready to awaken.' },
+      { key: 'green',  name: 'Spark Ignited',    min: 1,  color: '#10B981', textClass: 'text-emerald-300', badgeBg: 'bg-emerald-500/20 border-emerald-500/40', tagline: 'Neuromuscular pathways are waking up.' },
+      { key: 'blue',   name: 'Kinetic Flow',     min: 4,  color: '#38BDF8', textClass: 'text-sky-300',     badgeBg: 'bg-sky-500/20 border-sky-500/40',       tagline: 'Steady volume building strength & control.' },
+      { key: 'purple', name: 'Iron Pulse',       min: 7,  color: '#A855F7', textClass: 'text-purple-300',  badgeBg: 'bg-purple-500/20 border-purple-500/40', tagline: 'High-output hypertrophy & joint resilience.' },
+      { key: 'gold',   name: 'Apex Form',        min: 10, color: '#F59E0B', textClass: 'text-amber-300',   badgeBg: 'bg-amber-500/20 border-amber-500/40',   tagline: 'Elite bodyweight mastery & definition.' },
+      { key: 'red',    name: 'Supernova',        min: 14, color: '#EF4444', textClass: 'text-rose-300',    badgeBg: 'bg-rose-500/20 border-rose-500/40',     tagline: 'Peak calisthenic power & conditioning.' }
+    ];
+
+    const BODY_REGIONS = {
+      chest:     { label: 'Chest (Pectorals)',          weights: { pushups: 1.0, dips: 1.0 } },
+      shoulders: { label: 'Shoulders (Deltoids)',       weights: { pike_pushups: 1.0, hspu: 1.0, dips: 0.5, pushups: 0.5 } },
+      arms:      { label: 'Arms (Biceps & Triceps)',    weights: { dips: 1.0, pullups: 1.0, hspu: 1.0, muscle_up: 1.0, pushups: 0.5, inverted_rows: 0.5, pike_pushups: 0.5 } },
+      back:      { label: 'Back (Lats & Traps)',        weights: { pullups: 1.0, inverted_rows: 1.0, muscle_up: 1.0, front_lever_tuck: 1.0 } },
+      core:      { label: 'Core (Abs & Obliques)',      weights: { plank_hollow: 1.0, front_lever_tuck: 1.0, side_plank: 1.0 } },
+      legs:      { label: 'Legs (Quads, Glutes, Hams)', weights: { squat_lunges: 1.0, bulgarian_split_squat: 1.0, pistol_squat: 1.0, glute_bridge: 1.0 } }
+    };
+
+    function getTierForScore(score) {
+      let current = FITNESS_TIERS[0];
+      for (const tier of FITNESS_TIERS) {
+        if (score >= tier.min) current = tier;
+      }
+      const nextIdx = FITNESS_TIERS.indexOf(current) + 1;
+      const next = nextIdx < FITNESS_TIERS.length ? FITNESS_TIERS[nextIdx] : null;
+      return { current, next };
+    }
+
+    function computeRegionScores() {
+      const scores = {};
+      Object.keys(BODY_REGIONS).forEach(rKey => {
+        const reg = BODY_REGIONS[rKey];
+        let total = 0;
+        const contributors = [];
+        state.split.forEach(item => {
+          const w = reg.weights[item.id];
+          if (!w) return;
+          const baseSets = state.projectionMode === 'completed' ? item.completedSets : item.sets;
+          const effective = +(baseSets * w).toFixed(1);
+          total += effective;
+          const ex = EXERCISES.find(e => e.id === item.id);
+          if (ex) contributors.push({ id: ex.id, name: ex.name.split(' (')[0], effective });
+        });
+        scores[rKey] = {
+          total: +total.toFixed(1),
+          contributors,
+          ...getTierForScore(total)
+        };
+      });
+      return scores;
+    }
+
+    function renderProjection() {
+      const scores = computeRegionScores();
+
+      document.getElementById('tier-legend').innerHTML = FITNESS_TIERS.map(t => `
+        <div class="rounded-full bg-void/80 border border-zinc-800 px-3 py-1.5 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${t.color}; box-shadow: 0 0 8px ${t.color}88;"></span>
+          <span class="text-xs font-semibold text-white">${t.name}</span>
+          <span class="text-[10px] text-slate-400">${t.min === 0 ? '0' : t.min + '+'}</span>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.body-region').forEach(group => {
+        const rKey = group.dataset.region;
+        const data = scores[rKey];
+        if (!data) return;
+        const col = data.current.color;
+        const isSelected = state.selectedRegion === rKey;
+        group.style.fill = col;
+        group.style.filter = data.total > 0
+          ? `drop-shadow(0 0 ${isSelected ? 9 : 4}px ${col})`
+          : 'none';
+        group.style.opacity = isSelected ? '1' : '0.86';
+      });
+
+      const selKey = state.selectedRegion;
+      const selMeta = BODY_REGIONS[selKey];
+      const selData = scores[selKey];
+      const pctToNext = selData.next
+        ? Math.min(100, Math.round(((selData.total - selData.current.min) / (selData.next.min - selData.current.min)) * 100))
+        : 100;
+
+      document.getElementById('region-inspector').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-display font-bold uppercase tracking-wider text-indigo-400">Selected Area</span>
+            <h3 class="font-display font-bold text-xl text-white mt-0.5">${selMeta.label}</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded text-xs font-display font-bold uppercase tracking-wider border ${selData.current.badgeBg} ${selData.current.textClass}">
+            ${selData.current.name}
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">${selData.current.tagline}</p>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-semibold text-white">${selData.total} Effective Sets</span>
+            <span class="text-slate-400">${selData.next ? `Next: ${selData.next.name} (${selData.next.min} sets)` : 'Maximum Tier Reached!'}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-syspanel border border-zinc-800 overflow-hidden">
+            <div class="h-full transition-all duration-300" style="width: ${pctToNext}%; background-color: ${selData.current.color};"></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-800">
+          <p class="text-[11px] font-display font-bold uppercase tracking-wider text-indigo-400 mb-2">Exercises Targeting This Area</p>
+          ${selData.contributors.length > 0
+            ? `<div class="space-y-1.5">${selData.contributors.map(c => `
+                <div class="flex items-center justify-between text-xs bg-syspanel px-3 py-1.5 rounded border border-zinc-800">
+                  <span class="text-slate-200 font-medium">${c.name}</span>
+                  <span class="font-bold ${selData.current.textClass}">+${c.effective} sets</span>
+                </div>
+              `).join('')}</div>`
+            : `<p class="text-xs text-slate-400">No exercises targeting ${selMeta.label.split(' (')[0]} in your routine yet.</p>`
+          }
+        </div>
+      `;
+
+
+    }
+
+    // =========================================================================
+    // RENDER EXERCISES (SKILL TREE)
+    // =========================================================================
+    function getPatternBadgeClass(pattern) {
+      const map = {
+        Push: 'bg-white/10 text-white border-zinc-600',
+        Pull: 'bg-sky-500/15 text-sky-300 border-sky-400/40',
+        Legs: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40',
+        Core: 'bg-purple-500/15 text-purple-300 border-purple-400/40'
+      };
+      return map[pattern] || 'bg-slate-700 text-slate-200';
+    }
+
+    function getRankLabel(diff) {
+      if (diff === 'Beginner') return 'BEGINNER';
+      if (diff === 'Intermediate') return 'INTERMEDIATE';
+      return 'ADVANCED';
+    }
+
+    function renderExercises() {
+      const grid = document.getElementById('exercise-grid');
+      const empty = document.getElementById('empty-state');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = EXERCISES.filter(ex => {
+        const matchPattern = state.patternFilter === 'All' || ex.pattern === state.patternFilter;
+        const matchDiff = state.difficultyFilter === 'All' || ex.difficulty === state.difficultyFilter;
+        const matchQuery = !q ||
+          ex.name.toLowerCase().includes(q) ||
+          ex.muscles.some(m => m.toLowerCase().includes(q)) ||
+          ex.whyItWorks.toLowerCase().includes(q);
+        return matchPattern && matchDiff && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(ex => {
+        const inSplit = state.split.some(s => s.id === ex.id);
+        const isSRank = ex.difficulty === 'Advanced';
+        return `
+          <article class="sys-card flex flex-col justify-between rounded-xl p-5 ${isSRank ? 'border-purple-400/45' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-display font-bold uppercase tracking-wider border ${getPatternBadgeClass(ex.pattern)}">${ex.pattern}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-display font-bold uppercase tracking-wider ${isSRank ? 'bg-purple-500/20 text-purple-300 border border-purple-400/40' : 'bg-void text-white border border-zinc-800'}">${ex.difficulty.toUpperCase()}</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white leading-snug">${ex.name}</h3>
+              <p class="mt-2 text-xs font-medium text-white flex items-start gap-1.5">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                <span>${ex.headlineStat}</span>
+              </p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${ex.muscles.slice(0, 3).map(m => `<span class="px-2 py-0.5 rounded bg-void text-slate-300 text-[11px] border border-zinc-800">${m}</span>`).join('')}
+              </div>
+              
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-zinc-800 flex items-center gap-2">
+              <button type="button" data-open-id="${ex.id}" class="open-modal-btn flex-1 px-3 py-2 rounded bg-void hover:bg-slate-900 border border-zinc-700 text-xs font-display font-bold uppercase tracking-wider text-zinc-100 transition-colors">
+                Science &amp; Form
+              </button>
+              <button type="button" data-toggle-id="${ex.id}" class="toggle-split-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider transition-colors ${inSplit ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white hover:bg-zinc-200 text-black'}">
+                ${inSplit ? 'Added ✓' : '+ Add'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      safeIcons();
+    }
+
+    // =========================================================================
+    // EXERCISE MODAL
+    // =========================================================================
+    function openExerciseModal(id) {
+      const ex = EXERCISES.find(e => e.id === id);
+      if (!ex) return;
+      const inSplit = state.split.some(s => s.id === ex.id);
+
+      const sourceBadge = (type) => {
+        if (type === 'Study') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        if (type === 'YouTube') return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+        if (type === 'TikTok') return 'bg-white/10 text-white border-zinc-700';
+        return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+      };
+
+      document.getElementById('modal-content').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3 pr-8">
+          <span class="px-2.5 py-0.5 rounded text-xs font-display font-bold uppercase border ${getPatternBadgeClass(ex.pattern)}">${ex.pattern}</span>
+          <span class="px-2.5 py-0.5 rounded text-xs font-display font-bold uppercase bg-void border border-zinc-800 text-white">${ex.difficulty.toUpperCase()}</span>
+        </div>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold text-white pr-8">${ex.name}</h3>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          ${ex.muscles.map(m => `<span class="px-2.5 py-1 rounded bg-void border border-zinc-800 text-xs text-slate-300">${m}</span>`).join('')}
+        </div>
+
+        <div class="mt-6 space-y-5">
+          <div class="rounded-lg bg-void/80 border border-zinc-800 p-4">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-indigo-400 mb-2">Why It Works (Science)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">${ex.whyItWorks}</p>
+          </div>
+
+          <div class="rounded-lg bg-void/80 border border-zinc-800 p-4">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-emerald-400 mb-2">How To Do It</h4>
+            <ol class="space-y-2 text-sm text-slate-300 list-decimal list-inside">
+              ${ex.howToPerform.map(step => `<li class="leading-relaxed">${step}</li>`).join('')}
+            </ol>
+          </div>
+
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-300 mb-2">Progression Path</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${ex.progressions.map((p, idx) => `
+                <div class="rounded-lg bg-void border border-zinc-800 p-3 text-xs text-slate-300">
+                  <span class="block text-[10px] font-display font-bold uppercase text-indigo-400 mb-1">Stage ${idx + 1}</span>
+                  ${p}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-300 mb-2.5">Verified Studies, Articles &amp; Videos</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${ex.sources.map(src => `
+                <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-lg bg-void hover:bg-slate-900 border border-zinc-800 hover:border-white transition-colors group">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${sourceBadge(src.type)} shrink-0">${src.type}</span>
+                    <span class="text-xs font-medium text-slate-200 truncate group-hover:text-white">${src.label}</span>
+                  </div>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-400 shrink-0"></i>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-zinc-800 flex justify-end gap-3">
+          <button type="button" data-modal-toggle="${ex.id}" class="px-5 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-xs transition-colors ${inSplit ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30' : 'bg-white hover:bg-zinc-200 text-black'}">
+            ${inSplit ? 'Remove from Routine' : '+ Add to Daily Quests'}
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('exercise-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeIcons();
+    }
+
+    function closeExerciseModal() {
+      const modal = document.getElementById('exercise-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // CHART.JS RESEARCH DATA LAB (ARCHIVES PAGE)
+    // =========================================================================
+    function renderScienceChart(key) {
+      state.activeChart = key;
+      const ds = CHART_DATASETS[key];
+
+      document.querySelectorAll('.chart-tab-btn').forEach(btn => {
+        const active = btn.dataset.chart === key;
+        btn.className = active
+          ? 'chart-tab-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors'
+          : 'chart-tab-btn px-3 py-2 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors';
+      });
+
+      document.getElementById('chart-summary-box').innerHTML = `
+        <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-display font-bold uppercase bg-white/10 text-white border border-zinc-700">Verified Study Metric</span>
+        <h3 class="font-display font-bold text-lg text-white leading-snug">${ds.title}</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${ds.description}</p>
+        <a href="${ds.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-wider text-indigo-400 hover:text-white pt-1">
+          <span>${ds.sourceLabel}</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      `;
+
+      const canvasEl = document.getElementById('science-chart');
+      if (typeof Chart === 'undefined' || !canvasEl) {
+        if (canvasEl && canvasEl.parentElement) {
+          canvasEl.parentElement.innerHTML = `<div class="space-y-2.5 p-2">${ds.labels.map((lbl, i) => `
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="text-zinc-200">${lbl}</span><span class="font-bold text-white">${ds.values[i]} ${ds.unit}</span></div>
+              <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, Math.max(5, ds.values[i]))}%;background:${ds.colors[i]};"></div></div>
+            </div>`).join('')}</div>`;
+        }
+        safeIcons();
+        return;
+      }
+      const ctx = canvasEl.getContext('2d');
+      if (scienceChart) scienceChart.destroy();
+
+      scienceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ds.labels,
+          datasets: [{
+            label: ds.unit,
+            data: ds.values,
+            backgroundColor: ds.colors,
+            borderRadius: 6,
+            maxBarThickness: 54
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#071326',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: '#0EA5E9',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctxItem) => `${ctxItem.parsed.y} ${ds.unit}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 11 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#94A3B8', font: { size: 11 } }, grid: { color: 'rgba(14, 165, 233, 0.12)' } }
+          }
+        }
+      });
+
+      safeIcons();
+    }
+
+    // =========================================================================
+    // WEEKLY PHYSIQUE BUILDER (DAILY QUESTS PAGE)
+    // =========================================================================
+    function toggleExerciseInSplit(id) {
+      const idx = state.split.findIndex(item => item.id === id);
+      const ex = EXERCISES.find(e => e.id === id);
+      if (idx >= 0) {
+        state.split.splice(idx, 1);
+        showToast(`Removed ${ex.name.split(' (')[0]}`);
+      } else {
+        state.split.push({ id, sets: 3, reps: ex.pattern === 'Core' ? '45s' : '8-12', completedSets: 0 });
+        showToast(`Added ${ex.name.split(' (')[0]}`);
+      }
+      saveSplit();
+      renderExercises();
+      renderSplit();
+    }
+
+    function loadPreset(type, notify = true) {
+      if (type === 'fullbody') {
+        state.split = [
+          { id: 'pushups', sets: 3, reps: '10-15', completedSets: 0 },
+          { id: 'inverted_rows', sets: 3, reps: '8-12', completedSets: 0 },
+          { id: 'squat_lunges', sets: 3, reps: '12-15', completedSets: 0 },
+          { id: 'plank_hollow', sets: 3, reps: '45s', completedSets: 0 }
+        ];
+        if (notify) showToast('Loaded 3-Day Full Body');
+      } else if (type === 'upperlower') {
+        state.split = [
+          { id: 'pushups', sets: 3, reps: '10-15', completedSets: 0 },
+          { id: 'dips', sets: 3, reps: '6-10', completedSets: 0 },
+          { id: 'pike_pushups', sets: 3, reps: '6-10', completedSets: 0 },
+          { id: 'pullups', sets: 4, reps: '5-10', completedSets: 0 },
+          { id: 'inverted_rows', sets: 3, reps: '10-12', completedSets: 0 },
+          { id: 'bulgarian_split_squat', sets: 3, reps: '8-12/leg', completedSets: 0 },
+          { id: 'squat_lunges', sets: 3, reps: '12-15', completedSets: 0 },
+          { id: 'plank_hollow', sets: 3, reps: '45s', completedSets: 0 }
+        ];
+        if (notify) showToast('Loaded 4-Day Balanced');
+      } else if (type === 'monarch') {
+        state.split = [
+          { id: 'hspu', sets: 5, reps: '4-8', completedSets: 0 },
+          { id: 'dips', sets: 5, reps: '8-12', completedSets: 0 },
+          { id: 'pushups', sets: 5, reps: '15-20', completedSets: 0 },
+          { id: 'muscle_up', sets: 5, reps: '3-6', completedSets: 0 },
+          { id: 'pullups', sets: 5, reps: '8-12', completedSets: 0 },
+          { id: 'pistol_squat', sets: 5, reps: '5-8/leg', completedSets: 0 },
+          { id: 'bulgarian_split_squat', sets: 5, reps: '10-12/leg', completedSets: 0 },
+          { id: 'front_lever_tuck', sets: 5, reps: '12s', completedSets: 0 },
+          { id: 'plank_hollow', sets: 4, reps: '60s', completedSets: 0 }
+        ];
+        if (notify) showToast('[ ADVANCED QUEST: SHADOW MONARCH ]');
+      }
+      saveSplit();
+      renderExercises();
+      renderSplit();
+    }
+
+    function renderSplit() {
+      const listEl = document.getElementById('split-list');
+      const countBadge = document.getElementById('nav-split-count');
+      const totalSetsBadge = document.getElementById('total-weekly-sets');
+      const completedBadge = document.getElementById('completed-sets-badge');
+      const balanceEl = document.getElementById('balance-bars');
+
+      countBadge.textContent = String(state.split.length);
+
+      const totals = { Push: 0, Pull: 0, Legs: 0, Core: 0 };
+      let allSets = 0;
+      let doneSets = 0;
+
+      state.split.forEach(item => {
+        const ex = EXERCISES.find(e => e.id === item.id);
+        if (!ex) return;
+        totals[ex.pattern] = (totals[ex.pattern] || 0) + item.sets;
+        allSets += item.sets;
+        doneSets += Math.min(item.completedSets, item.sets);
+      });
+
+      totalSetsBadge.textContent = `${allSets} Total Sets`;
+      completedBadge.textContent = `${doneSets} / ${allSets} sets completed`;
+
+      const maxCat = Math.max(totals.Push, totals.Pull, totals.Legs, totals.Core, 6);
+      const barColors = {
+        Push: 'bg-cyan-400',
+        Pull: 'bg-sky-400',
+        Legs: 'bg-emerald-400',
+        Core: 'bg-purple-400'
+      };
+
+      balanceEl.innerHTML = ['Push', 'Pull', 'Legs', 'Core'].map(cat => {
+        const val = totals[cat];
+        const pct = Math.round((val / maxCat) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-display font-bold uppercase tracking-wider text-slate-200">${cat}</span>
+              <span class="text-white font-semibold">${val} sets</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-syspanel border border-zinc-800 overflow-hidden">
+              <div class="h-full ${barColors[cat]} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const activeDayObj = state.weeklyPlan[state.selectedDayIndex];
+      if (activeDayObj && activeDayObj.isRest) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-6 text-center space-y-2">
+            <p class="text-xs font-display font-bold uppercase tracking-widest text-emerald-400">${activeDayObj.day} — Rest &amp; Recovery</p>
+            <h4 class="font-display font-bold text-lg text-white">Rest Day (Streak Protected)</h4>
+            <p class="text-xs sm:text-sm text-zinc-300 max-w-md mx-auto leading-relaxed">
+              Muscles grow during recovery. Take a 20-minute walk, stretch tight hips and shoulders, stay hydrated, and your daily streak stays safe.
+            </p>
+          </div>
+        `;
+        renderWeekStrip();
+        renderProjection();
+        return;
+      }
+
+      if (state.split.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 rounded-lg bg-syspanel/60 border border-dashed border-zinc-800">
+            <p class="text-sm text-slate-400">Your routine is empty. Add exercises from the Exercises tab or click Customize Goals.</p>
+          </div>
+        `;
+        renderWeekStrip();
+        renderProjection();
+        return;
+      }
+
+      listEl.innerHTML = state.split.map(item => {
+        const ex = EXERCISES.find(e => e.id === item.id);
+        if (!ex) return '';
+        const isDone = item.completedSets >= item.sets;
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-syspanel/85 border ${isDone ? 'border-emerald-400/60' : 'border-zinc-800'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-display font-bold uppercase border ${getPatternBadgeClass(ex.pattern)}">${ex.pattern}</span>
+                <button type="button" data-open-id="${ex.id}" class="open-modal-btn font-semibold text-sm text-white hover:text-white truncate text-left">${ex.name}</button>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Target: ${item.reps} reps &bull; Completed ${item.completedSets}/${item.sets} sets</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center rounded bg-void border border-zinc-800">
+                <button type="button" data-sets-dec="${ex.id}" class="px-2 py-1 text-xs text-slate-300 hover:text-white" aria-label="Decrease sets">-</button>
+                <span class="px-2 text-xs font-bold text-white">${item.sets}s</span>
+                <button type="button" data-sets-inc="${ex.id}" class="px-2 py-1 text-xs text-slate-300 hover:text-white" aria-label="Increase sets">+</button>
+              </div>
+
+              <button type="button" data-log-set="${ex.id}" class="px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider transition-colors ${isDone ? 'bg-emerald-400 text-void' : 'bg-void hover:bg-slate-900 border border-zinc-700 text-white'}">
+                ${isDone ? 'Done ✓' : '+1 Set'}
+              </button>
+
+              <button type="button" data-remove-id="${ex.id}" class="p-1.5 rounded text-slate-500 hover:text-rose-400 transition-colors" aria-label="Remove exercise">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderWeekStrip();
+      renderProjection();
+      safeIcons();
+    }
+
+    // =========================================================================
+    // RENDER ARTICLES HUB
+    // =========================================================================
+    function renderArticles() {
+      document.getElementById('articles-grid').innerHTML = ARTICLES.map(art => `
+        <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="sys-card flex flex-col justify-between rounded-xl p-5 group">
+          <div>
+            <span class="text-[11px] font-display font-bold uppercase tracking-wider text-indigo-400">${art.tag}</span>
+            <h4 class="font-display font-bold text-base text-white mt-1.5 group-hover:text-white transition-colors">${art.title}</h4>
+            <p class="mt-2 text-xs text-slate-400 leading-relaxed">${art.summary}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-white">
+            <span>Open Source</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // =========================================================================
+    // GOAL ONBOARDING POP-UP WIZARD & PROGRESSION PATH GENERATOR
+    // =========================================================================
+    let goalState = {
+      step: 1,
+      goal: 'Hypertrophy (Muscle Growth)',
+      level: 'Intermediate',
+      equipment: 'Pull-Up Bar / Bars',
+      focuses: ['Full Body'],
+      completedOnboarding: false
+    };
+
+    const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDayIndexFromDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return (dt.getDay() + 6) % 7; // Mon=0..Sun=6
+    }
+
+    function isDayRest(dayIdx) {
+      if (!state.weeklyPlan || !state.weeklyPlan[dayIdx]) return false;
+      return state.weeklyPlan[dayIdx].isRest;
+    }
+
+    function updateStreakOnVisit() {
+      const todayStr = getLocalDateStr();
+      let saved = { count: 1, lastActiveDate: todayStr };
+      try {
+        const raw = localStorage.getItem('kinetic_streak_v1');
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!saved.lastActiveDate) {
+        saved = { count: 1, lastActiveDate: todayStr };
+      } else if (saved.lastActiveDate !== todayStr) {
+        const lastDt = new Date(saved.lastActiveDate + 'T00:00:00');
+        const todayDt = new Date(todayStr + 'T00:00:00');
+        const diffDays = Math.round((todayDt - lastDt) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          saved.count += 1;
+        } else if (diffDays > 1 && diffDays <= 14) {
+          // Check if every missed day in between was a scheduled Rest Day
+          let allMissedWereRest = true;
+          for (let i = 1; i < diffDays; i++) {
+            const checkDt = new Date(lastDt.getTime() + i * 86400000);
+            const idx = (checkDt.getDay() + 6) % 7;
+            if (!isDayRest(idx)) {
+              allMissedWereRest = false;
+              break;
+            }
+          }
+          saved.count = allMissedWereRest ? saved.count + 1 : 1;
+        } else if (diffDays > 14) {
+          saved.count = 1;
+        }
+        saved.lastActiveDate = todayStr;
+      }
+
+      state.streak = saved;
+      try { localStorage.setItem('kinetic_streak_v1', JSON.stringify(saved)); } catch (e) {}
+      renderStreakUI();
+    }
+
+    function renderStreakUI() {
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      const todayIsRest = isDayRest(todayIdx);
+      const navCount = document.getElementById('nav-streak-count');
+      const pill = document.getElementById('streak-status-pill');
+      if (navCount) navCount.textContent = `${state.streak.count}d`;
+      if (pill) {
+        pill.textContent = todayIsRest
+          ? `🔥 ${state.streak.count} Day Streak • Rest Day Protected`
+          : `🔥 ${state.streak.count} Day Streak`;
+      }
+    }
+
+    function generateWeeklySchedule(baseItems, level) {
+      // Rest days: Beginner (4 rest), Intermediate (3 rest), Advanced (2 rest)
+      const restMap = {
+        Beginner:     [false, true, false, true, false, true, true],   // Mon, Wed, Fri train
+        Intermediate: [false, false, true, false, false, true, true],  // Mon, Tue, Thu, Fri train
+        Advanced:     [false, false, false, true, false, false, true]  // Mon-Wed, Fri-Sat train
+      };
+      const rests = restMap[level] || restMap.Intermediate;
+
+      return WEEK_DAYS.map((day, idx) => {
+        const isRest = rests[idx];
+        return {
+          day,
+          isRest,
+          label: isRest ? 'Rest & Recovery' : 'Training Day',
+          items: isRest ? [] : baseItems.map(it => ({ ...it, completedSets: 0 }))
+        };
+      });
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById('week-day-strip');
+      const toggleBtn = document.getElementById('toggle-day-rest-btn');
+      if (!strip || !state.weeklyPlan.length) return;
+
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      strip.innerHTML = state.weeklyPlan.map((d, idx) => {
+        const selected = idx === state.selectedDayIndex;
+        const isToday = idx === todayIdx;
+        return `
+          <button type="button" data-select-day="${idx}" class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border transition-all ${selected ? 'bg-white text-black border-white font-bold' : (d.isRest ? 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:border-zinc-600' : 'bg-syspanel border-zinc-700 text-zinc-200 hover:border-white')}">
+            <span class="text-[11px] font-display uppercase">${d.day}${isToday ? ' •' : ''}</span>
+            <span class="text-[9px] mt-0.5 ${selected ? 'text-black/75' : (d.isRest ? 'text-emerald-400' : 'text-indigo-400')}">${d.isRest ? 'Rest' : 'Train'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeDay = state.weeklyPlan[state.selectedDayIndex];
+      if (toggleBtn && activeDay) {
+        toggleBtn.textContent = activeDay.isRest ? 'Switch to Training Day' : 'Mark Day as Rest';
+      }
+      renderStreakUI();
+    }
+
+    function buildPlanAndProgression(g) {
+      const noEquip = g.equipment.includes('No Equipment');
+      const barRequired = ['pullups', 'inverted_rows', 'dips', 'muscle_up', 'front_lever_tuck'];
+
+      const focusMatchesExercise = (ex) => {
+        if (g.focuses.includes('Full Body')) return true;
+        const mText = ex.muscles.join(' ').toLowerCase();
+        return g.focuses.some(f => {
+          if (f === 'Chest') return mText.includes('pectoral');
+          if (f === 'Shoulders') return mText.includes('deltoid');
+          if (f === 'Arms') return mText.includes('triceps') || mText.includes('biceps');
+          if (f === 'Back') return mText.includes('latissimus') || mText.includes('rhomboid') || mText.includes('trapezius');
+          if (f === 'Legs') return ex.pattern === 'Legs';
+          if (f === 'Core') return ex.pattern === 'Core';
+          return false;
+        });
+      };
+
+      const isStr = g.goal.includes('Strength');
+      const isCond = g.goal.includes('Fat Loss');
+      const isHyper = g.goal.includes('Hypertrophy');
+
+      const strengthFavs = ['dips', 'pullups', 'bulgarian_split_squat', 'hspu', 'muscle_up', 'pistol_squat', 'front_lever_tuck'];
+      const condFavs = ['squat_lunges', 'pushups', 'inverted_rows', 'glute_bridge', 'plank_hollow', 'side_plank'];
+      const hyperFavs = ['pushups', 'dips', 'pike_pushups', 'pullups', 'inverted_rows', 'bulgarian_split_squat', 'side_plank'];
+
+      const candidates = EXERCISES
+        .filter(ex => !(noEquip && barRequired.includes(ex.id)))
+        .map(ex => {
+          let score = 0;
+          if (focusMatchesExercise(ex)) score += 45;
+          if (ex.difficulty === g.level) score += 25;
+          else if (g.level === 'Beginner' && ex.difficulty === 'Advanced') score -= 60;
+          else if (g.level === 'Advanced' && ex.difficulty === 'Intermediate') score += 10;
+          if (isStr && strengthFavs.includes(ex.id)) score += 18;
+          if (isCond && condFavs.includes(ex.id)) score += 18;
+          if (isHyper && hyperFavs.includes(ex.id)) score += 18;
+          return { ex, score };
+        })
+        .filter(c => c.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      let selected = [];
+      const targetCount = g.focuses.includes('Full Body') ? 5 : Math.min(6, Math.max(3, g.focuses.length + 2));
+      if (g.focuses.includes('Full Body')) {
+        ['Push', 'Pull', 'Legs', 'Core'].forEach(pat => {
+          const match = candidates.find(c => c.ex.pattern === pat && !selected.includes(c.ex));
+          if (match) selected.push(match.ex);
+        });
+        for (const c of candidates) {
+          if (selected.length >= targetCount) break;
+          if (!selected.includes(c.ex)) selected.push(c.ex);
+        }
+      } else {
+        selected = candidates.slice(0, targetCount).map(c => c.ex);
+      }
+
+      const defaultSets = g.level === 'Beginner' ? 3 : (g.level === 'Advanced' ? 5 : 4);
+      const defaultReps = isStr ? '4-8' : (isCond ? '15-20' : '8-12');
+
+      state.split = selected.map(ex => ({
+        id: ex.id,
+        sets: defaultSets,
+        reps: ex.pattern === 'Core' ? (ex.id === 'front_lever_tuck' ? '10-15s' : '45s') : defaultReps,
+        completedSets: 0
+      }));
+
+      state.weeklyPlan = generateWeeklySchedule(state.split, g.level);
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      state.selectedDayIndex = todayIdx;
+      saveSplit();
+      try {
+        localStorage.setItem('kinetic_goals_v1', JSON.stringify(g));
+        localStorage.setItem('kinetic_week_v1', JSON.stringify(state.weeklyPlan));
+      } catch (e) {}
+      renderExercises();
+      renderSplit();
+      renderWeekStrip();
+      renderProgressionPath();
+    }
+
+    function renderProgressionPath() {
+      const badge = document.getElementById('progression-summary-badge');
+      const stepsEl = document.getElementById('progression-steps');
+      if (!badge || !stepsEl) return;
+
+      const focusTxt = goalState.focuses.join(' + ');
+      badge.textContent = `${goalState.goal.split(' (')[0]} • ${goalState.level} • ${focusTxt}`;
+
+      const firstEx = state.split.length ? EXERCISES.find(e => e.id === state.split[0].id) : EXERCISES[0];
+      const nextSkill = firstEx ? firstEx.progressions[Math.min(2, goalState.level === 'Beginner' ? 1 : 2)] : 'Advanced Variations';
+
+      const phases = [
+        {
+          weeks: 'Weeks 1–2',
+          title: 'Foundation & Form',
+          color: 'border-emerald-500/40 text-emerald-300',
+          desc: `Master clean full-range reps at ${goalState.level} level with 3-second controlled lowering.`
+        },
+        {
+          weeks: 'Weeks 3–4',
+          title: 'Volume & Density',
+          color: 'border-sky-500/40 text-sky-300',
+          desc: `Add 1–2 reps per set or trim rest to 60s to push muscle zones into Kinetic Flow.`
+        },
+        {
+          weeks: 'Weeks 5–6',
+          title: 'Mechanical Overload',
+          color: 'border-purple-500/40 text-purple-300',
+          desc: `Add an extra set per movement (aiming for 7–10+ effective sets) and pause 1s at peak tension.`
+        },
+        {
+          weeks: 'Weeks 7–8+',
+          title: 'Next-Tier Mastery',
+          color: 'border-amber-500/40 text-amber-300',
+          desc: `Graduate to harder progressions like ${nextSkill.split(' (')[0]} to unlock Apex Form & Supernova.`
+        }
+      ];
+
+      stepsEl.innerHTML = phases.map(ph => `
+        <div class="rounded-xl bg-syspanel border ${ph.color.split(' ')[0]} p-4 space-y-1.5">
+          <span class="text-[11px] font-display font-bold uppercase tracking-wider ${ph.color.split(' ')[1]}">${ph.weeks}</span>
+          <h4 class="font-display font-bold text-sm text-white">${ph.title}</h4>
+          <p class="text-xs text-zinc-400 leading-relaxed">${ph.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function openOnboardingModal() {
+      goalState.step = 1;
+      updateOnboardingStepUI();
+      const m = document.getElementById('onboarding-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      safeIcons();
+    }
+
+    function closeOnboardingModal() {
+      const m = document.getElementById('onboarding-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function updateOnboardingStepUI() {
+      document.getElementById('onb-step-label').textContent = `Step ${goalState.step} of 3`;
+      document.getElementById('onb-progress-bar').style.width = `${Math.round((goalState.step / 3) * 100)}%`;
+
+      document.querySelectorAll('.onb-step').forEach((el, i) => {
+        el.classList.toggle('hidden', i + 1 !== goalState.step);
+      });
+
+      document.getElementById('onb-back-btn').classList.toggle('hidden', goalState.step === 1);
+      document.getElementById('onb-next-btn').textContent = goalState.step === 3 ? 'Build My Plan & Path' : 'Next →';
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const startupEl = document.getElementById('startup-overlay');
+      const dismissStartup = () => {
+        if (!startupEl || startupEl.dataset.dismissed) return;
+        startupEl.dataset.dismissed = '1';
+        startupEl.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        setTimeout(() => startupEl.classList.add('hidden'), 500);
+      };
+      const maybeOpenOnboarding = () => {
+        if (!goalState.completedOnboarding) {
+          setTimeout(openOnboardingModal, 350);
+        }
+      };
+      const dismissStartupAndPrompt = () => {
+        if (!startupEl || startupEl.dataset.dismissed) return;
+        dismissStartup();
+        maybeOpenOnboarding();
+      };
+      document.getElementById('skip-startup-btn').addEventListener('click', dismissStartupAndPrompt);
+      setTimeout(dismissStartupAndPrompt, 3400);
+
+      try {
+        const savedG = localStorage.getItem('kinetic_goals_v1');
+        if (savedG) {
+          const parsedG = JSON.parse(savedG);
+          if (parsedG && parsedG.goal) {
+            goalState = { ...goalState, ...parsedG, completedOnboarding: true };
+          }
+        }
+      } catch (e) {}
+
+      loadSavedSplit();
+      try {
+        const rawWeek = localStorage.getItem('kinetic_week_v1');
+        if (rawWeek) {
+          const parsedW = JSON.parse(rawWeek);
+          if (Array.isArray(parsedW) && parsedW.length === 7) state.weeklyPlan = parsedW;
+        }
+      } catch (e) {}
+      if (!state.weeklyPlan.length) {
+        state.weeklyPlan = generateWeeklySchedule(state.split, goalState.level);
+      }
+      updateStreakOnVisit();
+      renderExercises();
+      renderSplit();
+      renderWeekStrip();
+      renderProgressionPath();
+      renderArticles();
+      switchPage('status');
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+
+      document.getElementById('nav-builder-btn').addEventListener('click', () => {
+        switchPage('quests');
+      });
+
+      document.getElementById('pattern-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pattern-btn');
+        if (!btn) return;
+        state.patternFilter = btn.dataset.pattern;
+        document.querySelectorAll('.pattern-btn').forEach(b => {
+          const active = b.dataset.pattern === state.patternFilter;
+          b.className = active
+            ? 'pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors'
+            : 'pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors';
+        });
+        renderExercises();
+      });
+
+      document.getElementById('difficulty-select').addEventListener('change', (e) => {
+        state.difficultyFilter = e.target.value;
+        renderExercises();
+      });
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderExercises();
+      });
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.patternFilter = 'All';
+        state.difficultyFilter = 'All';
+        state.searchQuery = '';
+        document.getElementById('difficulty-select').value = 'All';
+        document.getElementById('search-input').value = '';
+        document.querySelectorAll('.pattern-btn').forEach(b => {
+          const active = b.dataset.pattern === 'All';
+          b.className = active
+            ? 'pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors'
+            : 'pattern-btn px-3.5 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-void text-slate-300 border border-zinc-800 hover:border-white transition-colors';
+        });
+        renderExercises();
+      });
+
+      document.getElementById('chart-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chart-tab-btn');
+        if (!btn) return;
+        renderScienceChart(btn.dataset.chart);
+      });
+
+      document.getElementById('proj-mode-planned').addEventListener('click', () => {
+        state.projectionMode = 'planned';
+        document.getElementById('proj-mode-planned').className = 'px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-white text-black transition-colors';
+        document.getElementById('proj-mode-completed').className = 'px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors';
+        renderProjection();
+      });
+      document.getElementById('proj-mode-completed').addEventListener('click', () => {
+        state.projectionMode = 'completed';
+        document.getElementById('proj-mode-completed').className = 'px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider bg-emerald-400 text-void transition-colors';
+        document.getElementById('proj-mode-planned').className = 'px-3 py-1.5 rounded text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors';
+        renderProjection();
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const pageTrigger = e.target.closest('[data-nav-page]');
+        if (pageTrigger) {
+          switchPage(pageTrigger.dataset.navPage);
+          return;
+        }
+        const regSvg = e.target.closest('.body-region');
+        if (regSvg) {
+          state.selectedRegion = regSvg.dataset.region;
+          renderProjection();
+          return;
+        }
+        const regBtn = e.target.closest('[data-select-region]');
+        if (regBtn) {
+          state.selectedRegion = regBtn.dataset.selectRegion;
+          renderProjection();
+          return;
+        }
+        const openBtn = e.target.closest('.open-modal-btn');
+        if (openBtn) {
+          openExerciseModal(openBtn.dataset.openId);
+          return;
+        }
+        const toggleBtn = e.target.closest('.toggle-split-btn');
+        if (toggleBtn) {
+          toggleExerciseInSplit(toggleBtn.dataset.toggleId);
+          return;
+        }
+        const modalToggle = e.target.closest('[data-modal-toggle]');
+        if (modalToggle) {
+          toggleExerciseInSplit(modalToggle.dataset.modalToggle);
+          openExerciseModal(modalToggle.dataset.modalToggle);
+          return;
+        }
+        const decBtn = e.target.closest('[data-sets-dec]');
+        if (decBtn) {
+          const item = state.split.find(s => s.id === decBtn.dataset.setsDec);
+          if (item && item.sets > 1) {
+            item.sets -= 1;
+            item.completedSets = Math.min(item.completedSets, item.sets);
+            saveSplit();
+            renderSplit();
+          }
+          return;
+        }
+        const incBtn = e.target.closest('[data-sets-inc]');
+        if (incBtn) {
+          const item = state.split.find(s => s.id === incBtn.dataset.setsInc);
+          if (item && item.sets < 10) {
+            item.sets += 1;
+            saveSplit();
+            renderSplit();
+          }
+          return;
+        }
+        const logBtn = e.target.closest('[data-log-set]');
+        if (logBtn) {
+          const item = state.split.find(s => s.id === logBtn.dataset.logSet);
+          if (item) {
+            item.completedSets = item.completedSets >= item.sets ? 0 : item.completedSets + 1;
+            saveSplit();
+            renderSplit();
+          }
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-id]');
+        if (remBtn) {
+          toggleExerciseInSplit(remBtn.dataset.removeId);
+          return;
+        }
+      });
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeExerciseModal);
+      document.getElementById('exercise-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'exercise-modal') closeExerciseModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeExerciseModal();
+      });
+
+      document.getElementById('week-day-strip').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-day]');
+        if (!btn) return;
+        state.selectedDayIndex = parseInt(btn.dataset.selectDay, 10);
+        renderSplit();
+      });
+      document.getElementById('toggle-day-rest-btn').addEventListener('click', () => {
+        const d = state.weeklyPlan[state.selectedDayIndex];
+        if (!d) return;
+        d.isRest = !d.isRest;
+        d.label = d.isRest ? 'Rest & Recovery' : 'Training Day';
+        try { localStorage.setItem('kinetic_week_v1', JSON.stringify(state.weeklyPlan)); } catch (e) {}
+        renderSplit();
+        showToast(d.isRest ? `${d.day} set as Rest Day (Streak Protected)` : `${d.day} set as Training Day`);
+      });
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        state.split.forEach(item => { item.completedSets = 0; });
+        saveSplit();
+        renderSplit();
+        showToast('Session progress reset');
+      });
+      // Goal Onboarding Wizard Listeners
+      document.getElementById('open-goals-wizard-btn').addEventListener('click', openOnboardingModal);
+      document.getElementById('onb-close-btn').addEventListener('click', () => {
+        goalState.completedOnboarding = true;
+        closeOnboardingModal();
+      });
+      document.getElementById('onb-skip-text-btn').addEventListener('click', () => {
+        goalState.completedOnboarding = true;
+        closeOnboardingModal();
+      });
+      document.getElementById('onb-back-btn').addEventListener('click', () => {
+        if (goalState.step > 1) {
+          goalState.step -= 1;
+          updateOnboardingStepUI();
+        }
+      });
+      document.getElementById('onb-next-btn').addEventListener('click', () => {
+        if (goalState.step < 3) {
+          goalState.step += 1;
+          updateOnboardingStepUI();
+        } else {
+          goalState.completedOnboarding = true;
+          buildPlanAndProgression(goalState);
+          closeOnboardingModal();
+          switchPage('quests');
+          showToast('Custom workout & progression path ready!');
+        }
+      });
+      document.getElementById('onb-goal-options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.onb-goal-btn');
+        if (!btn) return;
+        goalState.goal = btn.dataset.onbGoal;
+        document.querySelectorAll('.onb-goal-btn').forEach(b => {
+          const active = b.dataset.onbGoal === goalState.goal;
+          b.className = active
+            ? 'onb-goal-btn text-left p-3.5 rounded-xl border border-white bg-white/10 transition-all'
+            : 'onb-goal-btn text-left p-3.5 rounded-xl border border-zinc-800 bg-void hover:border-zinc-600 transition-all';
+        });
+      });
+      document.getElementById('onb-level-options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.onb-level-btn');
+        if (!btn) return;
+        goalState.level = btn.dataset.onbLevel;
+        document.querySelectorAll('.onb-level-btn').forEach(b => {
+          const active = b.dataset.onbLevel === goalState.level;
+          b.className = active
+            ? 'onb-level-btn py-2.5 px-2 rounded-lg border border-white bg-white/10 text-xs font-semibold text-white'
+            : 'onb-level-btn py-2.5 px-2 rounded-lg border border-zinc-800 bg-void text-xs font-semibold text-zinc-300';
+        });
+      });
+      document.getElementById('onb-equip-options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.onb-equip-btn');
+        if (!btn) return;
+        goalState.equipment = btn.dataset.onbEquip;
+        document.querySelectorAll('.onb-equip-btn').forEach(b => {
+          const active = b.dataset.onbEquip === goalState.equipment;
+          b.className = active
+            ? 'onb-equip-btn py-2.5 px-3 rounded-lg border border-white bg-white/10 text-xs font-semibold text-white'
+            : 'onb-equip-btn py-2.5 px-3 rounded-lg border border-zinc-800 bg-void text-xs font-semibold text-zinc-300';
+        });
+      });
+      document.getElementById('onb-focus-options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.onb-focus-btn');
+        if (!btn) return;
+        const val = btn.dataset.onbFocus;
+        if (val === 'Full Body') {
+          goalState.focuses = ['Full Body'];
+        } else {
+          goalState.focuses = goalState.focuses.filter(f => f !== 'Full Body');
+          if (goalState.focuses.includes(val)) {
+            goalState.focuses = goalState.focuses.filter(f => f !== val);
+          } else {
+            goalState.focuses.push(val);
+          }
+          if (goalState.focuses.length === 0) goalState.focuses = ['Full Body'];
+        }
+        document.querySelectorAll('.onb-focus-btn').forEach(b => {
+          const active = goalState.focuses.includes(b.dataset.onbFocus);
+          b.className = active
+            ? 'onb-focus-btn px-3.5 py-2 rounded-lg border border-white bg-white text-black text-xs font-bold'
+            : 'onb-focus-btn px-3.5 py-2 rounded-lg border border-zinc-800 bg-void text-zinc-300 text-xs font-semibold';
+        });
+      });
+
+      document.getElementById('clear-split-btn').addEventListener('click', () => {
+        state.split = [];
+        saveSplit();
+        renderExercises();
+        renderSplit();
+        showToast('Routine cleared');
+      });
+
+      safeIcons();
+    });
+  </script>
+</body>
+</html>
+```
